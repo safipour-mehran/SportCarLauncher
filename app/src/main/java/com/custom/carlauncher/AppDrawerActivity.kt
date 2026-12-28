@@ -52,9 +52,7 @@ class AppDrawerActivity : AppCompatActivity() {
                     items = apps,
                     onClick = { entry ->
                         val intent = packageManager.getLaunchIntentForPackage(entry.packageName)
-                        if (intent != null) {
-                            startActivity(intent)
-                        }
+                        if (intent != null) startActivity(intent)
                     },
                     onLongClick = { entry ->
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -77,11 +75,11 @@ class AppDrawerActivity : AppCompatActivity() {
         }
         return pm.queryIntentActivities(intent, 0)
             .filter { it.activityInfo.packageName != packageName }
-            .map { resolveInfo ->
+            .map { info ->
                 AppEntry(
-                    label = resolveInfo.loadLabel(pm).toString(),
-                    packageName = resolveInfo.activityInfo.packageName,
-                    icon = resolveInfo.loadIcon(pm)
+                    label = info.loadLabel(pm).toString(),
+                    packageName = info.activityInfo.packageName,
+                    icon = info.loadIcon(pm)
                 )
             }
             .sortedBy { it.label.lowercase() }

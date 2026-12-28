@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_dark_start">#090C11</color>
-    <color name="bg_dark_end">#121926</color>
-    <color name="card_bg">#CC121925</color>
-    <color name="card_stroke">#263348</color>
-    <color name="tile_bg">#192334</color>
-    <color name="tile_pressed">#26354E</color>
-    <color name="tile_stroke">#2B3B54</color>
+    <color name="bg_graphite">#101216</color>
+    <color name="bg_graphite_deep">#0A0C0F</color>
+    <color name="bg_charcoal">#1B1E24</color>
 
-    <color name="accent_cyan">#00E5FF</color>
-    <color name="accent_cyan_bg">#1A00E5FF</color>
-    <color name="accent_amber">#FFB300</color>
-    <color name="accent_red">#FF3B30</color>
-    <color name="accent_green">#00E676</color>
+    <color name="glass_surface">#9E1C212A</color>
+    <color name="glass_surface_strong">#CC1A1F27</color>
+    <color name="glass_surface_soft">#66242A35</color>
+    <color name="glass_border">#36FFFFFF</color>
+    <color name="glass_border_strong">#59FFFFFF</color>
+    <color name="glass_highlight_top">#24FFFFFF</color>
+    <color name="glass_ripple">#2EA9D9F5</color>
 
-    <color name="text_primary">#F2F6FC</color>
-    <color name="text_secondary">#8FA1BD</color>
-    <color name="gauge_track">#202B3D</color>
+    <color name="text_primary">#F3F4F6</color>
+    <color name="text_secondary">#9299A5</color>
+    <color name="text_muted">#666E7C</color>
+
+    <color name="accent_ice">#A9D9F5</color>
+    <color name="accent_ice_soft">#29A9D9F5</color>
+    <color name="accent_ice_border">#99A9D9F5</color>
+    <color name="accent_green">#8BD8B5</color>
+    <color name="accent_amber">#E5C07B</color>
+    <color name="accent_red">#E07A7A</color>
+
+    <color name="gauge_track">#2A313D</color>
 </resources>

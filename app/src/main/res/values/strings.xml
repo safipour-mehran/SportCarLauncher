@@ -1,29 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sport Car Launcher</string>
+    <string name="app_name">Liquid Glass Cockpit</string>
     <string name="car_name">SPORT COCKPIT</string>
-    <string name="section_navigation">NAVIGATION</string>
     <string name="section_music">NOW PLAYING</string>
-    <string name="section_controls">QUICK CONTROLS</string>
+    <string name="music_no_track">No Active Media</string>
+    <string name="music_tap_to_sync">Tap to enable track sync</string>
+    <string name="music_ready">Media controls ready</string>
+    <string name="bt_disconnected">Audio Ready</string>
+
+    <string name="gps_waiting">GPS...</string>
+    <string name="gps_active">GPS OK</string>
+    <string name="gps_off">GPS OFF</string>
+    <string name="gps_no_perm">NO GPS</string>
+
+    <string name="weather_default_desc">Tap to refresh</string>
+
+    <string name="tab_map">Map</string>
+    <string name="tab_youtube">YouTube</string>
+    <string name="tab_video">Video</string>
+    <string name="tab_gauge">Speed</string>
+    <string name="tab_custom">+ App</string>
+
+    <string name="video_pick_prompt">Select Video from Storage / USB</string>
+    <string name="video_pick_btn">Choose Video File</string>
 
     <string name="nav_waze">Waze</string>
-    <string name="nav_gmaps">Google Maps</string>
+    <string name="nav_gmaps">Maps</string>
     <string name="nav_neshan">Neshan</string>
-    <string name="nav_balad">Balad</string>
-    <string name="btn_android_auto">Android Auto / ZLink</string>
+    <string name="btn_android_auto">ZLink / AA</string>
 
-    <string name="btn_bluetooth">Bluetooth</string>
-    <string name="btn_settings">Settings</string>
-    <string name="btn_apps">All Apps</string>
+    <string name="customize_edit">Edit</string>
+    <string name="customize_done">Done</string>
+    <string name="customize_layout">Layout</string>
+    <string name="customize_widgets">+ Widgets</string>
+    <string name="customize_reset">Reset</string>
+
     <string name="btn_close">Close</string>
-
-    <string name="music_no_track">No Active Media</string>
-    <string name="music_tap_to_sync">Tap here to enable track info</string>
-    <string name="music_ready">Media controls ready</string>
-
-    <string name="gps_waiting">GPS SEARCH</string>
-    <string name="gps_active">GPS LIVE</string>
-    <string name="gps_off">GPS OFF</string>
-    <string name="gps_no_perm">NO LOC PERM</string>
-    <string name="app_drawer_title">All Apps (Hold icon to inspect package name)</string>
+    <string name="app_drawer_title">Applications (Long-press for package name)</string>
 </resources>

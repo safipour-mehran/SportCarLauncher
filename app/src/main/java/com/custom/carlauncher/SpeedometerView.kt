@@ -37,18 +37,18 @@ class SpeedometerView @JvmOverloads constructor(
     private val shaderMatrix = Matrix()
 
     private val bgCirclePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#0D131C")
+        color = Color.parseColor("#13171F")
         style = Paint.Style.FILL
     }
 
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#243146")
+        color = Color.parseColor("#40FFFFFF")
         style = Paint.Style.STROKE
-        strokeWidth = 3f
+        strokeWidth = 2f
     }
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#202B3D")
+        color = Color.parseColor("#28313F")
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
@@ -59,50 +59,50 @@ class SpeedometerView @JvmOverloads constructor(
     }
 
     private val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#CFE2FF")
+        color = Color.parseColor("#E6F2FA")
         strokeCap = Paint.Cap.ROUND
     }
 
     private val minorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#556A87")
+        color = Color.parseColor("#5F6978")
         strokeCap = Paint.Cap.ROUND
     }
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#9FB2CE")
+        color = Color.parseColor("#9299A5")
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     }
 
     private val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF3B30")
+        color = Color.parseColor("#A9D9F5")
         strokeCap = Paint.Cap.ROUND
     }
 
     private val hubOuterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1B2535")
+        color = Color.parseColor("#222834")
         style = Paint.Style.FILL
     }
 
     private val hubInnerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00E5FF")
+        color = Color.parseColor("#F3F4F6")
         style = Paint.Style.FILL
     }
 
     private val speedTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#F2F6FC")
+        color = Color.parseColor("#F3F4F6")
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
     }
 
     private val unitTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00E5FF")
+        color = Color.parseColor("#A9D9F5")
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
     private val maxTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#8FA1BD")
+        color = Color.parseColor("#9299A5")
         textAlign = Paint.Align.CENTER
     }
 
@@ -112,17 +112,17 @@ class SpeedometerView @JvmOverloads constructor(
         cy = h * 0.50f
         radius = min(w, h) * 0.44f
 
-        val strokeW = radius * 0.085f
+        val strokeW = radius * 0.068f
         trackPaint.strokeWidth = strokeW
         progressPaint.strokeWidth = strokeW
-        majorTickPaint.strokeWidth = radius * 0.022f
-        minorTickPaint.strokeWidth = radius * 0.012f
-        needlePaint.strokeWidth = radius * 0.032f
+        majorTickPaint.strokeWidth = radius * 0.016f
+        minorTickPaint.strokeWidth = radius * 0.010f
+        needlePaint.strokeWidth = radius * 0.024f
 
-        labelPaint.textSize = radius * 0.115f
-        speedTextPaint.textSize = radius * 0.36f
-        unitTextPaint.textSize = radius * 0.105f
-        maxTextPaint.textSize = radius * 0.085f
+        labelPaint.textSize = radius * 0.105f
+        speedTextPaint.textSize = radius * 0.34f
+        unitTextPaint.textSize = radius * 0.095f
+        maxTextPaint.textSize = radius * 0.075f
 
         val arcInset = radius * 0.88f
         arcRect.set(cx - arcInset, cy - arcInset, cx + arcInset, cy + arcInset)
@@ -131,13 +131,13 @@ class SpeedometerView @JvmOverloads constructor(
             cx,
             cy,
             intArrayOf(
-                Color.parseColor("#00E5FF"),
-                Color.parseColor("#00E5FF"),
-                Color.parseColor("#FFB300"),
-                Color.parseColor("#FF3B30"),
-                Color.parseColor("#FF3B30")
+                Color.parseColor("#6BAFD8"),
+                Color.parseColor("#A9D9F5"),
+                Color.parseColor("#DCEFFC"),
+                Color.parseColor("#E5C07B"),
+                Color.parseColor("#E07A7A")
             ),
-            floatArrayOf(0f, 0.32f, 0.55f, 0.75f, 1f)
+            floatArrayOf(0f, 0.35f, 0.56f, 0.72f, 1f)
         )
         shaderMatrix.setRotate(startAngle - 2f, cx, cy)
         gradient.setLocalMatrix(shaderMatrix)
@@ -153,7 +153,7 @@ class SpeedometerView @JvmOverloads constructor(
         animator?.cancel()
         if (animate) {
             animator = ValueAnimator.ofFloat(currentSpeed, target).apply {
-                duration = 300L
+                duration = 280L
                 interpolator = DecelerateInterpolator()
                 addUpdateListener {
                     currentSpeed = it.animatedValue as Float
@@ -176,8 +176,8 @@ class SpeedometerView @JvmOverloads constructor(
         super.onDraw(canvas)
         if (radius <= 0f) return
 
-        canvas.drawCircle(cx, cy, radius * 0.98f, bgCirclePaint)
-        canvas.drawCircle(cx, cy, radius * 0.98f, rimPaint)
+        canvas.drawCircle(cx, cy, radius * 0.97f, bgCirclePaint)
+        canvas.drawCircle(cx, cy, radius * 0.97f, rimPaint)
 
         canvas.drawArc(arcRect, startAngle, sweepAngle, false, trackPaint)
         val activeSweep = (currentSpeed / maxSpeed) * sweepAngle
@@ -193,7 +193,7 @@ class SpeedometerView @JvmOverloads constructor(
             val sinA = sin(angleRad).toFloat()
 
             val outerR = radius * 0.78f
-            val innerR = if (isMajor) radius * 0.67f else radius * 0.72f
+            val innerR = if (isMajor) radius * 0.69f else radius * 0.74f
 
             canvas.drawLine(
                 cx + cosA * outerR,
@@ -204,7 +204,7 @@ class SpeedometerView @JvmOverloads constructor(
             )
 
             if (value % 40 == 0) {
-                val textR = radius * 0.53f
+                val textR = radius * 0.55f
                 val tx = cx + cosA * textR
                 val ty = cy + sinA * textR + labelPaint.textSize * 0.35f
                 canvas.drawText(value.toString(), tx, ty, labelPaint)
@@ -216,19 +216,19 @@ class SpeedometerView @JvmOverloads constructor(
         val nCos = cos(needleRad).toFloat()
         val nSin = sin(needleRad).toFloat()
         canvas.drawLine(
-            cx - nCos * (radius * 0.14f),
-            cy - nSin * (radius * 0.14f),
-            cx + nCos * (radius * 0.70f),
-            cy + nSin * (radius * 0.70f),
+            cx - nCos * (radius * 0.12f),
+            cy - nSin * (radius * 0.12f),
+            cx + nCos * (radius * 0.69f),
+            cy + nSin * (radius * 0.69f),
             needlePaint
         )
 
-        canvas.drawCircle(cx, cy, radius * 0.085f, hubOuterPaint)
-        canvas.drawCircle(cx, cy, radius * 0.036f, hubInnerPaint)
+        canvas.drawCircle(cx, cy, radius * 0.075f, hubOuterPaint)
+        canvas.drawCircle(cx, cy, radius * 0.032f, hubInnerPaint)
 
-        canvas.drawText(currentSpeed.toInt().toString(), cx, cy + radius * 0.55f, speedTextPaint)
-        canvas.drawText("KM/H", cx, cy + radius * 0.71f, unitTextPaint)
-        canvas.drawText("MAX ${maxRecordedSpeed.toInt()}", cx, cy + radius * 0.87f, maxTextPaint)
+        canvas.drawText(currentSpeed.toInt().toString(), cx, cy + radius * 0.52f, speedTextPaint)
+        canvas.drawText("KM/H", cx, cy + radius * 0.67f, unitTextPaint)
+        canvas.drawText("MAX ${maxRecordedSpeed.toInt()}", cx, cy + radius * 0.82f, maxTextPaint)
     }
 
     override fun onDetachedFromWindow() {
