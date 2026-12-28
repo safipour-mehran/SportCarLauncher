@@ -1143,7 +1143,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val activeNet = cm?.activeNetwork
-        val caps = if (activeNet != null) cm.getNetworkCapabilities(activeNet) else null
+       val caps = if (cm != null && activeNet != null) cm.getNetworkCapabilities(activeNet) else null
         val hasWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         val hasCell = caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
         imgWifi.alpha = if (hasWifi) 1f else 0.3f
