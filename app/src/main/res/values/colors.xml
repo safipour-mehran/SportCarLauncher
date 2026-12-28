@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark_start">#090C11</color>
+    <color name="bg_dark_end">#121926</color>
+    <color name="card_bg">#CC121925</color>
+    <color name="card_stroke">#263348</color>
+    <color name="tile_bg">#192334</color>
+    <color name="tile_pressed">#26354E</color>
+    <color name="tile_stroke">#2B3B54</color>
+
+    <color name="accent_cyan">#00E5FF</color>
+    <color name="accent_cyan_bg">#1A00E5FF</color>
+    <color name="accent_amber">#FFB300</color>
+    <color name="accent_red">#FF3B30</color>
+    <color name="accent_green">#00E676</color>
+
+    <color name="text_primary">#F2F6FC</color>
+    <color name="text_secondary">#8FA1BD</color>
+    <color name="gauge_track">#202B3D</color>
+</resources>
