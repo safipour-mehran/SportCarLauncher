@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Obsidian OS — Liquid Glass Automotive HMI</title>
+<style>
+  :root {
+    --bg-primary: #080B11;
+    --bg-secondary: #111722;
+    --graphite: #1A202B;
+    --text-primary: #F5F7FA;
+    --text-secondary: #9CA7B7;
+    --silver: #C6CEDA;
+    --accent: #76CFFF;
+    --accent-2: #B9E5FF;
+    --accent-rgb: 118, 207, 255;
+    --accent2-rgb: 185, 229, 255;
+    --glass-tint-rgb: 22, 29, 40;
+    --glass-opacity: 0.56;
+    --dock-opacity: 0.52;
+    --glass-blur: 22px;
+    --border-alpha: 0.20;
+    --spec-alpha: 0.28;
+    --card-radius: 22px;
+    --dock-radius: 28px;
+    --ui-font-scale: 1;
+    --bg-dim: 0.36;
+    --bg-img-blur: 0px;
+    --bg-img-fit: cover;
+    --car-scale: 1;
+    --car-offset-y: 0px;
+    --car-opacity: 0.94;
+    --car-glow: 0.42;
+    --sys-brightness: 1;
+    --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #040608;
+    font-family: var(--font-stack);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  input, select, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: inherit;
+  }
+
+  /* Exact 1280x720 fixed cockpit scaled cleanly to fit viewport */
+  #stageWrap {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-primary);
+    transform-origin: center center;
+    flex-shrink: 0;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Layered Dynamic Backgrounds */
+  #wallpaperBg {
+    position: absolute;
+    inset: -24px;
+    background-color: var(--bg-primary);
+    background-size: var(--bg-img-fit);
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(var(--bg-img-blur));
+    transition: background-image 0.4s ease, filter 0.25s ease;
+    z-index: 0;
+  }
+
+  #ambientCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  #bgDimOverlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 35%, rgba(8, 11, 17, calc(var(--bg-dim) * 0.65)) 0%, rgba(4, 6, 10, calc(var(--bg-dim) + 0.18)) 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #brightnessScrim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(1 - var(--sys-brightness));
+    pointer-events: none;
+    z-index: 90;
+    transition: opacity 0.12s linear;
+  }
+
+  /* SVG Optical Filter Bank */
+  #svgFilters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  /* Multi-Density Liquid Glass Material System */
+  .lg-panel {
+    background: linear-gradient(155deg,
+      rgba(var(--glass-tint-rgb), calc(var(--glass-opacity) + 0.08)) 0%,
+      rgba(var(--glass-tint-rgb), calc(var(--glass-opacity) * 0.78)) 55%,
+      rgba(8, 11, 17, calc(var(--glass-opacity) + 0.10)) 100%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, var(--border-alpha));
+    border-top-color: rgba(255, 255, 255, var(--spec-alpha));
+    border-radius: var(--card-radius);
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, calc(var(--spec-alpha) * 0.8)),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lg-panel::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, calc(var(--spec-alpha) * 1.4)), transparent);
+    pointer-events: none;
+  }
+
+  .lg-card {
+    background: linear-gradient(160deg,
+      rgba(var(--glass-tint-rgb), calc(var(--glass-opacity) + 0.12)) 0%,
+      rgba(var(--glass-tint-rgb), calc(var(--glass-opacity) * 0.82)) 100%);
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(140%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, calc(var(--border-alpha) * 0.92));
+    border-top-color: rgba(255, 255, 255, calc(var(--spec-alpha) * 0.95));
+    border-radius: calc(var(--card-radius) - 4px);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, calc(var(--spec-alpha) * 0.65));
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lg-btn {
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(var(--glass-tint-rgb), calc(var(--glass-opacity) + 0.12)) 100%);
+    border: 1px solid rgba(255, 255, 255, calc(var(--border-alpha) * 0.9));
+    border-top-color: rgba(255, 255, 255, var(--spec-alpha));
+    border-radius: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .lg-btn:hover {
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+
+  .lg-btn:active, .lg-btn.pressing {
+    transform: scale(0.955);
+    border-color: rgba(var(--accent-rgb), 0.72);
+    box-shadow: inset 0 1px 10px rgba(var(--accent-rgb), 0.2);
+  }
+
+  .lg-btn-accent {
+    background: linear-gradient(180deg,
+      rgba(var(--accent-rgb), 0.32) 0%,
+      rgba(var(--accent-rgb), 0.14) 100%);
+    border-color: rgba(var(--accent-rgb), 0.65);
+    border-top-color: rgba(var(--accent2-rgb), 0.85);
+    color: var(--text-primary);
+    box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  /* Touch Ripple */
+  .glass-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(var(--accent2-rgb), 0.42) 0%, rgba(var(--accent-rgb), 0.16) 45%, transparent 72%);
+    animation: rippleAnim 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 5;
+  }
+
+  @keyframes rippleAnim {
+    to {
+      transform: translate(-50%, -50%) scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  /* Shell Layout */
+  #appShell {
+    position: relative;
+    z-index: 10;
+    width: 1280px;
+    height: 720px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 24px 16px;
+  }
+
+  /* Top Status Bar */
+  #statusBar {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-radius: 19px;
+    background: rgba(var(--glass-tint-rgb), calc(var(--dock-opacity) * 0.72));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, calc(var(--border-alpha) * 0.72));
+    border-top-color: rgba(255, 255, 255, calc(var(--spec-alpha) * 0.75));
+    flex-shrink: 0;
+  }
+
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--silver);
+    letter-spacing: 0.03em;
+  }
+
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+    color: var(--text-primary);
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.9);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .status-chip:hover {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    background: rgba(var(--accent-rgb), 0.12);
+  }
+
+  .status-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--silver);
+    font-size: 11px;
+  }
+  .status-icon svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Screen Viewport */
+  #screensContainer {
+    flex: 1;
+    position: relative;
+    margin: 14px 0 14px;
+    min-height: 0;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.992);
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  body.reduced-motion .screen,
+  body.reduced-motion .lg-btn,
+  body.reduced-motion * {
+    transition-duration: 0.05s !important;
+    animation-duration: 0.05s !important;
+  }
+
+  /* ================== SCREEN A: HOME DASHBOARD ================== */
+  .home-top-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 310px 1fr 318px;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .home-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 8px 12px 6px;
+  }
+
+  .clock-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .clock-time {
+    font-size: calc(82px * var(--ui-font-scale));
+    font-weight: 200;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-ampm {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+  }
+
+  .clock-date {
+    margin-top: 12px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .weather-card {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+  }
+
+  .weather-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .weather-temp {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--text-primary);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .weather-city {
+    color: var(--silver);
+    font-weight: 500;
+  }
+
+  /* Home Center Automotive Showcase */
+  .home-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .car-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .car-halo {
+    position: absolute;
+    width: 440px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), var(--car-glow)) 0%, rgba(var(--accent2-rgb), calc(var(--car-glow) * 0.2)) 48%, transparent 74%);
+    filter: blur(28px);
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .car-ground {
+    position: absolute;
+    bottom: 58px;
+    width: 78%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55), rgba(255, 255, 255, 0.35), rgba(var(--accent-rgb), 0.55), transparent);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .car-visual {
+    position: relative;
+    z-index: 2;
+    max-width: 92%;
+    max-height: 76%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: var(--car-opacity);
+    transform: translateY(var(--car-offset-y)) scale(var(--car-scale));
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .car-visual img {
+    max-width: 520px;
+    max-height: 290px;
+    object-fit: contain;
+    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.75));
+  }
+
+  .car-visual svg {
+    width: 490px;
+    height: auto;
+    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72));
+  }
+
+  .center-hud-pill {
+    position: absolute;
+    bottom: 12px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--silver);
+    z-index: 3;
+    cursor: pointer;
+  }
+
+  .center-hud-speed {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Home Right Music Player Card */
+  .home-music {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .album-art-box {
+    width: 100%;
+    height: 196px;
+    border-radius: 16px;
+    margin: 12px 0;
+    background: linear-gradient(135deg, #273245 0%, #101622 58%, rgba(var(--accent-rgb), 0.35) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .album-art-wave {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 70% 30%, rgba(var(--accent-rgb), 0.42), transparent 55%),
+                radial-gradient(circle at 25% 75%, rgba(198, 206, 218, 0.25), transparent 50%);
+    filter: blur(18px);
+  }
+
+  .track-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track-artist {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 3px;
+  }
+
+  .progress-wrap {
+    margin: 14px 0 6px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 38%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--silver), var(--accent));
+    transition: width 0.25s linear;
+  }
+
+  .progress-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 8px;
+  }
+
+  .circle-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 0;
+  }
+
+  .circle-btn-main {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    padding: 0;
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.34), rgba(var(--glass-tint-rgb), 0.85));
+    border-color: rgba(var(--accent-rgb), 0.72);
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  /* Lower Quick Access Strip */
+  .quick-access-row {
+    height: 76px;
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .qa-card {
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+
+  .qa-card:active {
+    transform: scale(0.965);
+  }
+
+  .qa-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .qa-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .qa-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* ================== FLOATING 6-ITEM LIQUID GLASS DOCK ================== */
+  #dockWrap {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #dockBar {
+    position: relative;
+    width: 636px;
+    height: 66px;
+    border-radius: var(--dock-radius);
+    background: linear-gradient(180deg,
+      rgba(var(--glass-tint-rgb), calc(var(--dock-opacity) + 0.10)) 0%,
+      rgba(8, 11, 17, calc(var(--dock-opacity) + 0.18)) 100%);
+    backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(160%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, calc(var(--border-alpha) * 1.05));
+    border-top-color: rgba(255, 255, 255, calc(var(--spec-alpha) * 1.25));
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    overflow: hidden;
+  }
+
+  /* SVG Liquid Morphing Capsule Layer */
+  #dockMorphSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .dock-item {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    color: var(--silver);
+    border: none;
+    background: transparent;
+    transition: color 0.24s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dock-item svg {
+    width: 23px;
+    height: 23px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: filter 0.26s ease, transform 0.26s ease;
+  }
+
+  .dock-label {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    opacity: 0.72;
+    transition: opacity 0.24s ease;
+  }
+
+  .dock-item.active {
+    color: var(--accent);
+  }
+
+  .dock-item.active svg {
+    filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.58));
+    transform: translateY(-1px);
+  }
+
+  .dock-item.active .dock-label {
+    opacity: 1;
+    color: var(--text-primary);
+  }
+
+  .dock-item:active {
+    transform: scale(0.92);
+  }
+
+  /* ================== SCREEN B: NAVIGATION ================== */
+  .nav-layout {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #navMapCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #navMapCanvas:active { cursor: grabbing; }
+
+  .nav-top-pill {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 470px;
+  }
+
+  .nav-turn-arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(var(--accent-rgb), 0.18);
+    border: 1px solid rgba(var(--accent-rgb), 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+  }
+
+  .nav-apps-pill {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-bottom-pill {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    right: 20px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ================== SCREEN C: MUSIC FULL ================== */
+  .music-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .music-hero-panel {
+    padding: 28px 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .music-vinyl {
+    width: 224px;
+    height: 224px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #2b3648 0%, #0d121b 60%, rgba(var(--accent-rgb), 0.38) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .eq-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 44px;
+    z-index: 2;
+  }
+  .eq-bar {
+    width: 6px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    height: 12px;
+    transition: height 0.16s ease;
+  }
+
+  .playlist-panel {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .track-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .track-row {
+    padding: 13px 16px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .track-row.active {
+    background: rgba(var(--accent-rgb), 0.12);
+    border-color: rgba(var(--accent-rgb), 0.48);
+  }
+
+  /* ================== SCREEN D: PHONE & BT ================== */
+  .phone-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .dialpad-panel {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dial-display {
+    height: 54px;
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 24px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 16px;
+  }
+
+  .dial-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .dial-key {
+    font-size: 20px;
+    font-weight: 400;
+    border-radius: 16px;
+  }
+
+  /* ================== SCREEN E: APPS ================== */
+  .apps-panel {
+    flex: 1;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .apps-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+
+  .app-tile {
+    padding: 20px 14px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+  }
+  .app-tile:active { transform: scale(0.95); }
+
+  .app-tile-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.24), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* ================== SCREEN F: VEHICLE ================== */
+  .vehicle-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  /* ================== SCREEN G: CLIMATE ================== */
+  .climate-layout {
+    flex: 1;
+    padding: 26px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .climate-zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 26px;
+    align-items: center;
+    flex: 1;
+  }
+
+  .temp-big {
+    font-size: 72px;
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  /* ================== SCREEN H: SETTINGS & THEME STUDIO ================== */
+  .settings-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .settings-sidebar {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settings-nav-btn {
+    width: 100%;
+    height: 46px;
+    justify-content: flex-start;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .settings-nav-btn.active {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.5);
+    color: var(--text-primary);
+  }
+
+  .settings-content {
+    padding: 22px 24px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .settings-content::-webkit-scrollbar,
+  .track-list::-webkit-scrollbar,
+  .apps-grid::-webkit-scrollbar {
+    width: 5px;
+  }
+  .settings-content::-webkit-scrollbar-thumb,
+  .track-list::-webkit-scrollbar-thumb,
+  .apps-grid::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+  }
+
+  .settings-tab-pane { display: none; }
+  .settings-tab-pane.active { display: block; }
+
+  .studio-section {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .studio-section:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .studio-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Theme Pack Grid */
+  .theme-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .theme-pack-card {
+    padding: 12px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .theme-pack-card:hover { border-color: rgba(255, 255, 255, 0.3); }
+  .theme-pack-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+    background: rgba(var(--accent-rgb), 0.10);
+  }
+
+  .pack-swatch-row {
+    display: flex;
+    height: 20px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .pack-swatch-row span { flex: 1; }
+  .pack-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+
+  /* Preset Galleries */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+  }
+
+  .preset-tile {
+    height: 52px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    transition: border-color 0.2s, transform 0.18s;
+  }
+  .preset-tile.active {
+    border: 2px solid var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* Controls Rows */
+  .control-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+  }
+  .control-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px 16px;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--silver);
+  }
+  .slider-label b { color: var(--text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    border: 2px solid var(--accent);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .color-picker-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: var(--silver);
+  }
+  .color-picker-item input[type="color"] {
+    width: 30px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .text-input {
+    width: 100%;
+    height: 36px;
+    border-radius: 11px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-primary);
+    padding: 0 12px;
+    font-size: 12px;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .ios-toggle {
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.16);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.22s ease;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .ios-toggle::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .ios-toggle.on {
+    background: rgba(var(--accent-rgb), 0.72);
+  }
+  .ios-toggle.on::after {
+    transform: translateX(20px);
+  }
+
+  .toast-msg {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 9px 20px;
+    border-radius: 18px;
+    background: rgba(16, 22, 32, 0.92);
+    border: 1px solid rgba(var(--accent-rgb), 0.55);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Active Call Overlay */
+  #callOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 9, 14, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #callOverlay.show { display: flex; }
+
+  .hidden-input { display: none; }
+</style>
+</head>
+<body>
+
+<svg id="svgFilters" aria-hidden="true">
+  <defs>
+    <filter id="liquidRefract" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence id="turbNode" type="fractalNoise" baseFrequency="0.015 0.03" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap id="dispNode" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <linearGradient id="capsuleGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="48%" id="capStopMid" stop-color="#76CFFF" stop-opacity="0.20" />
+      <stop offset="100%" id="capStopBot" stop-color="#76CFFF" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="capsuleStrokeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="50%" id="capStrokeMid" stop-color="#76CFFF" stop-opacity="0.46" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.14" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="stageWrap">
+  <div id="wallpaperBg"></div>
+  <canvas id="ambientCanvas" width="1280" height="720"></canvas>
+  <div id="bgDimOverlay"></div>
+  <div id="toast" class="toast-msg">Theme Saved</div>
+
+  <!-- Active Call Overlay -->
+  <div id="callOverlay">
+    <div class="lg-panel" style="width: 390px; padding: 34px; text-align: center;">
+      <div class="card-eyebrow" style="justify-content:center;">BLUETOOTH CALL</div>
+      <div id="callNumberText" style="font-size: 28px; font-weight: 500; margin: 14px 0 6px;">+98 912 000 0000</div>
+      <div id="callTimerText" style="font-size: 14px; color: var(--accent); margin-bottom: 26px; font-variant-numeric: tabular-nums;">00:00</div>
+      <button class="lg-btn" id="btnEndCall" style="width: 140px; height: 48px; border-radius: 24px; background: rgba(255,69,58,0.28); border-color: rgba(255,69,58,0.7);">End Call</button>
+    </div>
+  </div>
+
+  <div id="appShell">
+    <!-- TOP STATUS BAR -->
+    <header id="statusBar">
+      <div class="status-group">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <span id="topBrandLabel">OBSIDIAN OS</span>
+        </div>
+        <span class="status-icon" id="gpsStatusBadge">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <span id="gpsText">GPS OK</span>
+        </span>
+      </div>
+
+      <div class="status-group">
+        <button class="status-chip" id="btnQuickTheme" title="Open Theme Studio">
+          <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><circle cx="12" cy="15" r="1.2"/></svg>
+          <span id="topThemeChip">Obsidian Silver</span>
+        </button>
+      </div>
+
+      <div class="status-group">
+        <span class="status-icon" id="btIcon"><svg viewBox="0 0 24 24"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg></span>
+        <span class="status-icon" id="wifiIcon"><svg viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0 1 19 0M6 12.5a10 10 0 0 1 12 0M9.5 16a5 5 0 0 1 5 0M12 19h.01"/></svg></span>
+        <span class="status-icon"><svg viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18v-9M19 18V6"/></svg><span id="netText">5G</span></span>
+        <span class="status-icon" id="batText" style="font-variant-numeric:tabular-nums;">100%</span>
+        <span id="statusClock" style="color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums;font-size:12px;">10:42</span>
+      </div>
+    </header>
+
+    <!-- SCREENS CONTAINER -->
+    <main id="screensContainer">
+
+      <!-- A. HOME DASHBOARD -->
+      <section class="screen active" id="screen-home">
+        <div class="home-top-grid">
+          <!-- Left: Clock + Date + Weather -->
+          <div class="home-left">
+            <div class="clock-block">
+              <div class="clock-time">
+                <span id="heroTime">10:42</span>
+                <span class="clock-ampm" id="heroAmPm">AM</span>
+              </div>
+              <div class="clock-date" id="heroDate">Tuesday, December 29</div>
+            </div>
+
+            <div class="lg-card weather-card" id="homeWeatherCard" title="Tap to toggle °C / °F">
+              <div class="weather-icon-wrap" style="color:var(--accent);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 19H7a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17 11a4 4 0 0 1 .5 8Z"/>
+                  <path d="M15 5.5V3M20 8l1.5-1.5M18 6a3 3 0 0 0-3-2"/>
+                </svg>
+              </div>
+              <div>
+                <div class="weather-temp" id="weatherTemp">12°C</div>
+                <div class="weather-meta"><span id="weatherCond">Clear Sky</span> · <span class="weather-city" id="weatherCity">Tehran</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Customizable Car Showcase -->
+          <div class="home-center">
+            <div class="car-stage">
+              <div class="car-halo"></div>
+              <div class="car-ground"></div>
+              <div class="car-visual" id="carVisualSlot"></div>
+              <div class="lg-card center-hud-pill" id="homeHudPill" title="Tap to customize car image">
+                <span id="hudModeName">COMFORT</span>
+                <span class="hud-divider"></span>
+                <span><span class="center-hud-speed" id="hudSpeed">0</span> <small style="color:var(--text-secondary)">km/h</small></span>
+                <span class="hud-divider"></span>
+                <span style="color:var(--accent);font-weight:500;">Customize</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Smoked Glass Music Card -->
+          <div class="lg-panel home-music">
+            <div class="card-eyebrow">
+              <span>NOW PLAYING</span>
+              <span id="homeBtLabel" style="color:var(--accent);text-transform:none;letter-spacing:0;">Audio Ready</span>
+            </div>
+
+            <div class="album-art-box" id="homeAlbumArt">
+              <div class="album-art-wave"></div>
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.3" style="position:relative;z-index:2;">
+                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/>
+              </svg>
+            </div>
+
+            <div>
+              <div class="track-title" id="homeTrackTitle">Midnight Horizon</div>
+              <div class="track-artist" id="homeTrackArtist">Obsidian Sound Lab</div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-track" id="homeProgressTrack">
+                <div class="progress-fill" id="homeProgressFill"></div>
+              </div>
+              <div class="progress-times">
+                <span id="homeTimeCur">1:24</span>
+                <span id="homeTimeDur">3:42</span>
+              </div>
+            </div>
+
+            <div class="transport-row">
+              <button class="lg-btn circle-btn" id="homePrevBtn" aria-label="Previous">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="lg-btn circle-btn-main" id="homePlayBtn" aria-label="Play or Pause">
+                <svg id="homePlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="lg-btn circle-btn" id="homeNextBtn" aria-label="Next">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Quick Access Cards -->
+        <div class="quick-access-row">
+          <div class="lg-card qa-card" data-jump="nav">
+            <div class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </div>
+            <div><div class="qa-title">Navigation</div><div class="qa-sub">Map &amp; Quick Route</div></div>
+          </div>
+          <div class="lg-card qa-card" data-jump="phone">
+            <div class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .36 1.98.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.83.34 1.81.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div><div class="qa-title">Phone Link</div><div class="qa-sub">Calls &amp; Contacts</div></div>
+          </div>
+          <div class="lg-card qa-card" id="qaBtCard">
+            <div class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg>
+            </div>
+            <div><div class="qa-title">Bluetooth</div><div class="qa-sub" id="qaBtSub">Connected</div></div>
+          </div>
+          <div class="lg-card qa-card" data-jump="vehicle">
+            <div class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12l2-5h10l2 5v6H5zM7 18v2M17 18v2"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+            </div>
+            <div><div class="qa-title">Vehicle Status</div><div class="qa-sub" id="qaVehSub">All Systems OK</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. FULL-SCREEN NAVIGATION -->
+      <section class="screen" id="screen-nav">
+        <div class="lg-panel nav-layout">
+          <canvas id="navMapCanvas" width="1232" height="546"></canvas>
+
+          <div class="lg-card nav-top-pill">
+            <div class="nav-turn-arrow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14l-4-4 4-4"/><path d="M20 20v-7a4 4 0 0 0-4-4H5"/></svg>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:600;">450 m · Continue Straight</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Valiasr Ave · Offline Vector Preview (Drag &amp; Zoom)</div>
+            </div>
+          </div>
+
+          <div class="lg-card nav-apps-pill">
+            <button class="lg-btn" style="height:36px;padding:0 12px;" data-launch-pkg="com.waze">Waze</button>
+            <button class="lg-btn" style="height:36px;padding:0 12px;" data-launch-pkg="org.rajman.neshan.traffic.tehran.navigator">Neshan</button>
+            <button class="lg-btn" style="height:36px;padding:0 12px;" data-launch-pkg="ir.balad,ir.balad.app">Balad</button>
+            <button class="lg-btn" style="height:36px;padding:0 12px;" data-launch-pkg="com.google.android.apps.maps">Maps</button>
+            <button class="lg-btn lg-btn-accent" style="height:36px;padding:0 12px;" data-launch-pkg="com.zjinnova.zlink,com.zjinnova.zlink5,com.syu.carlink,gb.xxy.hr">ZLink / AA</button>
+          </div>
+
+          <div class="lg-card nav-bottom-pill">
+            <div style="display:flex;align-items:center;gap:24px;">
+              <div><div style="font-size:11px;color:var(--text-secondary);">ETA</div><div style="font-size:19px;font-weight:600;color:var(--accent);">14 min</div></div>
+              <div class="hud-divider" style="height:28px;"></div>
+              <div><div style="font-size:11px;color:var(--text-secondary);">Distance</div><div style="font-size:19px;font-weight:600;">8.4 km</div></div>
+              <div class="hud-divider" style="height:28px;"></div>
+              <div><div style="font-size:11px;color:var(--text-secondary);">Speed</div><div style="font-size:19px;font-weight:600;" id="navSpeedVal">0 km/h</div></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="lg-btn" id="btnMapZoomOut" style="width:40px;height:40px;">−</button>
+              <button class="lg-btn" id="btnMapZoomIn" style="width:40px;height:40px;">+</button>
+              <button class="lg-btn lg-btn-accent" id="btnMapRecenter" style="height:40px;padding:0 16px;">Recenter</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. PREMIUM MUSIC PLAYER -->
+      <section class="screen" id="screen-music">
+        <div class="music-layout">
+          <div class="lg-panel music-hero-panel">
+            <div class="music-vinyl">
+              <div class="album-art-wave"></div>
+              <div class="eq-bars" id="musicEqBars">
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+              </div>
+            </div>
+            <div id="fullTrackTitle" style="font-size:26px;font-weight:600;margin-top:22px;">Midnight Horizon</div>
+            <div id="fullTrackArtist" style="font-size:14px;color:var(--text-secondary);margin-top:4px;">Obsidian Sound Lab</div>
+
+            <div class="progress-wrap" style="width: 82%; margin-top: 22px;">
+              <div class="progress-track" id="fullProgressTrack" style="height:6px;">
+                <div class="progress-fill" id="fullProgressFill"></div>
+              </div>
+              <div class="progress-times" style="font-size:11px;">
+                <span id="fullTimeCur">1:24</span><span id="fullTimeDur">3:42</span>
+              </div>
+            </div>
+
+            <div class="transport-row" style="margin-top:16px;gap:22px;">
+              <button class="lg-btn circle-btn" id="fullPrevBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+              <button class="lg-btn circle-btn-main" id="fullPlayBtn" style="width:66px;height:66px;"><svg id="fullPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <button class="lg-btn circle-btn" id="fullNextBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+            </div>
+          </div>
+
+          <div class="lg-panel playlist-panel">
+            <div class="card-eyebrow"><span>UP NEXT</span><span id="audioSourceTag" style="color:var(--accent);">Local Demo</span></div>
+            <div class="track-list" id="playlistBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. PHONE & BLUETOOTH -->
+      <section class="screen" id="screen-phone">
+        <div class="phone-layout">
+          <div class="lg-panel dialpad-panel">
+            <div class="dial-display">
+              <span id="dialValue"></span>
+              <button class="lg-btn" id="btnDialClear" style="width:36px;height:36px;font-size:14px;">⌫</button>
+            </div>
+            <div class="dial-grid" id="dialGrid"></div>
+            <button class="lg-btn lg-btn-accent" id="btnPlaceCall" style="height:48px;margin-top:12px;font-size:15px;">Call / Open Dialer</button>
+          </div>
+
+          <div class="lg-panel" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+            <div class="card-eyebrow"><span>PAIRED DEVICES</span><button class="lg-btn" id="btnOpenBtSys" style="height:30px;padding:0 12px;font-size:11px;">System Bluetooth</button></div>
+            <div class="lg-card" style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;">
+              <div><div style="font-size:16px;font-weight:600;">Smartphone Audio</div><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">HFP Call · A2DP Media</div></div>
+              <span style="font-size:12px;color:var(--accent);font-weight:600;">Ready</span>
+            </div>
+            <div class="card-eyebrow" style="margin-top:8px;"><span>RECENT CONTACTS</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <button class="lg-btn" style="height:56px;justify-content:flex-start;padding:0 16px;" data-dial="+989120001122">Home</button>
+              <button class="lg-btn" style="height:56px;justify-content:flex-start;padding:0 16px;" data-dial="+989120003344">Office</button>
+              <button class="lg-btn" style="height:56px;justify-content:flex-start;padding:0 16px;" data-dial="115">Road Assistance</button>
+              <button class="lg-btn" style="height:56px;justify-content:flex-start;padding:0 16px;" data-dial="+989120007788">Service Center</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. APPLICATION LAUNCHER -->
+      <section class="screen" id="screen-apps">
+        <div class="lg-panel apps-panel">
+          <div class="card-eyebrow">
+            <span>APPLICATIONS</span>
+            <button class="lg-btn" id="btnNativeDrawer" style="height:30px;padding:0 12px;font-size:11px;">All Android Apps</button>
+          </div>
+          <div class="apps-grid" id="appsGrid"></div>
+        </div>
+      </section>
+
+      <!-- F. VEHICLE SETTINGS -->
+      <section class="screen" id="screen-vehicle">
+        <div class="vehicle-layout">
+          <div class="lg-panel" style="padding:26px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="card-eyebrow"><span>DRIVE DYNAMICS</span><span id="vehModeBadge" style="color:var(--accent);">COMFORT</span></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;">
+              <button class="lg-btn mode-btn" data-mode="ECO" style="height:48px;">Eco</button>
+              <button class="lg-btn mode-btn lg-btn-accent" data-mode="COMFORT" style="height:48px;">Comfort</button>
+              <button class="lg-btn mode-btn" data-mode="SPORT" style="height:48px;">Sport</button>
+              <button class="lg-btn mode-btn" data-mode="INDIVIDUAL" style="height:48px;">Custom</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+              <div class="toggle-row"><span>Auto Hold</span><div class="ios-toggle on" data-simple-toggle></div></div>
+              <div class="toggle-row"><span>Lane Assist</span><div class="ios-toggle on" data-simple-toggle></div></div>
+              <div class="toggle-row"><span>Ambient Cabin Sync</span><div class="ios-toggle on" data-simple-toggle></div></div>
+              <div class="toggle-row"><span>Sport Exhaust Tone</span><div class="ios-toggle" data-simple-toggle></div></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:16px;">
+              <button class="lg-btn" style="flex:1;height:44px;" data-jump="climate">Open Climate Control</button>
+              <button class="lg-btn lg-btn-accent" style="flex:1;height:44px;" id="btnJumpThemeFromVeh">Open Theme Studio</button>
+            </div>
+          </div>
+
+          <div class="lg-panel" style="padding:26px;display:flex;flex-direction:column;gap:16px;">
+            <div class="card-eyebrow"><span>TIRE PRESSURE &amp; STATUS</span><span style="color:#8BD8B5;">Normal</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;">
+              <div class="lg-card" style="padding:18px;display:flex;flex-direction:column;justify-content:center;">
+                <span style="font-size:11px;color:var(--text-secondary);">FRONT LEFT</span>
+                <span style="font-size:28px;font-weight:300;margin-top:4px;">2.4 <small style="font-size:13px;">bar</small></span>
+              </div>
+              <div class="lg-card" style="padding:18px;display:flex;flex-direction:column;justify-content:center;">
+                <span style="font-size:11px;color:var(--text-secondary);">FRONT RIGHT</span>
+                <span style="font-size:28px;font-weight:300;margin-top:4px;">2.4 <small style="font-size:13px;">bar</small></span>
+              </div>
+              <div class="lg-card" style="padding:18px;display:flex;flex-direction:column;justify-content:center;">
+                <span style="font-size:11px;color:var(--text-secondary);">REAR LEFT</span>
+                <span style="font-size:28px;font-weight:300;margin-top:4px;">2.3 <small style="font-size:13px;">bar</small></span>
+              </div>
+              <div class="lg-card" style="padding:18px;display:flex;flex-direction:column;justify-content:center;">
+                <span style="font-size:11px;color:var(--text-secondary);">REAR RIGHT</span>
+                <span style="font-size:28px;font-weight:300;margin-top:4px;">2.3 <small style="font-size:13px;">bar</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. CLIMATE CONTROL -->
+      <section class="screen" id="screen-climate">
+        <div class="lg-panel climate-layout">
+          <div class="card-eyebrow"><span>DUAL-ZONE CLIMATE CONTROL</span><span style="color:var(--accent);">Cabin Sync</span></div>
+          <div class="climate-zones">
+            <div class="lg-card" style="padding:26px;text-align:center;">
+              <div style="font-size:11px;color:var(--text-secondary);letter-spacing:0.12em;">DRIVER</div>
+              <div class="temp-big" id="climLeft">21°</div>
+              <div style="display:flex;justify-content:center;gap:14px;margin-top:14px;">
+                <button class="lg-btn circle-btn" id="climLeftDown">−</button>
+                <button class="lg-btn circle-btn" id="climLeftUp">+</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+              <div style="font-size:12px;color:var(--text-secondary);letter-spacing:0.14em;">FAN SPEED</div>
+              <div id="fanLevelLabel" style="font-size:40px;font-weight:200;color:var(--accent);">3</div>
+              <input type="range" id="fanRange" min="0" max="6" value="3" style="width:220px;" />
+              <div style="display:flex;gap:10px;margin-top:8px;">
+                <button class="lg-btn lg-btn-accent" id="btnAcToggle" style="height:40px;padding:0 16px;">A/C</button>
+                <button class="lg-btn" id="btnAutoToggle" style="height:40px;padding:0 16px;">AUTO</button>
+                <button class="lg-btn" id="btnRecircToggle" style="height:40px;padding:0 16px;">RECIRC</button>
+              </div>
+            </div>
+
+            <div class="lg-card" style="padding:26px;text-align:center;">
+              <div style="font-size:11px;color:var(--text-secondary);letter-spacing:0.12em;">PASSENGER</div>
+              <div class="temp-big" id="climRight">22°</div>
+              <div style="display:flex;justify-content:center;gap:14px;margin-top:14px;">
+                <button class="lg-btn circle-btn" id="climRightDown">−</button>
+                <button class="lg-btn circle-btn" id="climRightUp">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- H. SETTINGS & THEME STUDIO -->
+      <section class="screen" id="screen-settings">
+        <div class="settings-layout">
+          <aside class="lg-panel settings-sidebar">
+            <div class="card-eyebrow" style="padding:4px 8px 8px;"><span>SETTINGS</span></div>
+            <button class="settings-nav-btn active" data-stab="theme">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>
+              Theme Studio
+            </button>
+            <button class="settings-nav-btn" data-stab="wallpaper">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+              Background &amp; Car
+            </button>
+            <button class="settings-nav-btn" data-stab="glass">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 11h16"/></svg>
+              Colors &amp; Glass
+            </button>
+            <button class="settings-nav-btn" data-stab="system">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Display &amp; System
+            </button>
+
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;">
+              <button class="lg-btn" id="btnExportTheme" style="height:38px;font-size:12px;">Export Theme (.json)</button>
+              <button class="lg-btn" id="btnImportTheme" style="height:38px;font-size:12px;">Import Theme (.json)</button>
+              <button class="lg-btn" id="btnResetTheme" style="height:36px;font-size:12px;color:#E08080;border-color:rgba(255,90,90,0.35);">Reset Defaults</button>
+              <input type="file" id="importThemeInput" accept=".json,application/json" class="hidden-input" />
+            </div>
+          </aside>
+
+          <div class="lg-panel settings-content">
+            <!-- TAB 1: COMPLETE THEME PACKS & IDENTITY -->
+            <div class="settings-tab-pane active" id="stab-theme">
+              <div class="studio-section">
+                <div class="studio-title">
+                  <span>Complete Theme Packs</span>
+                  <span style="color:var(--text-secondary);font-size:10px;text-transform:none;letter-spacing:0;">Applies colors, wallpaper tone, glass &amp; glow</span>
+                </div>
+                <div class="theme-pack-grid" id="themePackGrid"></div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title"><span>Cockpit Identity &amp; Localization</span></div>
+                <div class="control-grid-2">
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Top Bar Brand / Vehicle Name</span></div>
+                    <input type="text" class="text-input" id="inputBrandName" maxlength="26" placeholder="e.g. OBSIDIAN OS / MY CAR" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Weather City Name</span></div>
+                    <input type="text" class="text-input" id="inputCityName" maxlength="22" placeholder="e.g. Tehran, Karaj, Munich" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title"><span>Quick Format &amp; Motion</span></div>
+                <div class="control-grid-2">
+                  <div class="toggle-row"><span>24-Hour Clock</span><div class="ios-toggle" id="tog24h"></div></div>
+                  <div class="toggle-row"><span>Reduced Motion (Calm Driving)</span><div class="ios-toggle" id="togReducedMotion"></div></div>
+                  <div class="toggle-row"><span>Ambient Liquid Light Background</span><div class="ios-toggle on" id="togAmbient"></div></div>
+                  <div class="toggle-row"><span>Show Speed Pill on Home</span><div class="ios-toggle on" id="togHudPill"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: BACKGROUND WALLPAPER & CAR IMAGE -->
+            <div class="settings-tab-pane" id="stab-wallpaper">
+              <div class="studio-section">
+                <div class="studio-title">
+                  <span>Background Wallpaper</span>
+                  <div style="display:flex;gap:8px;">
+                    <button class="lg-btn lg-btn-accent" id="btnUploadBg" style="height:28px;padding:0 12px;font-size:11px;">+ Upload Image</button>
+                    <button class="lg-btn" id="btnClearBg" style="height:28px;padding:0 10px;font-size:11px;">Clear</button>
+                  </div>
+                </div>
+                <input type="file" id="bgFileInput" accept="image/*" class="hidden-input" />
+                <div class="preset-grid" id="bgPresetGrid"></div>
+                <div class="control-grid-3" style="margin-top:14px;">
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Dimming Overlay</span><b id="lblBgDim">36%</b></div>
+                    <input type="range" id="rngBgDim" min="0" max="85" value="36" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Wallpaper Blur</span><b id="lblBgBlur">0 px</b></div>
+                    <input type="range" id="rngBgBlur" min="0" max="24" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Image Fit</span></div>
+                    <select class="text-input" id="selBgFit" style="height:30px;padding:0 8px;">
+                      <option value="cover">Cover (Fill Screen)</option>
+                      <option value="contain">Contain (Full Image)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title">
+                  <span>Center Vehicle Image / Silhouette</span>
+                  <div style="display:flex;gap:8px;">
+                    <button class="lg-btn lg-btn-accent" id="btnUploadCar" style="height:28px;padding:0 12px;font-size:11px;">+ Upload Car PNG/JPG</button>
+                    <button class="lg-btn" id="btnClearCar" style="height:28px;padding:0 10px;font-size:11px;">Clear</button>
+                  </div>
+                </div>
+                <input type="file" id="carFileInput" accept="image/*" class="hidden-input" />
+                <div class="preset-grid" id="carPresetGrid"></div>
+                <div class="control-grid-2" style="margin-top:14px;">
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Vehicle Scale</span><b id="lblCarScale">100%</b></div>
+                    <input type="range" id="rngCarScale" min="60" max="140" value="100" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Vertical Position</span><b id="lblCarY">0 px</b></div>
+                    <input type="range" id="rngCarY" min="-60" max="60" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Vehicle Opacity</span><b id="lblCarOpacity">94%</b></div>
+                    <input type="range" id="rngCarOpacity" min="20" max="100" value="94" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Halo Glow Intensity</span><b id="lblCarGlow">42%</b></div>
+                    <input type="range" id="rngCarGlow" min="0" max="90" value="42" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: COLORS & LIQUID GLASS MATERIAL -->
+            <div class="settings-tab-pane" id="stab-glass">
+              <div class="studio-section">
+                <div class="studio-title"><span>Custom Color Palette</span></div>
+                <div class="control-grid-3">
+                  <div class="color-picker-item"><span>Primary Accent</span><input type="color" id="clrAccent" value="#76CFFF" /></div>
+                  <div class="color-picker-item"><span>Highlight Accent</span><input type="color" id="clrAccent2" value="#B9E5FF" /></div>
+                  <div class="color-picker-item"><span>Base Background</span><input type="color" id="clrBg" value="#080B11" /></div>
+                  <div class="color-picker-item"><span>Glass Tint</span><input type="color" id="clrGlass" value="#161D28" /></div>
+                  <div class="color-picker-item"><span>Primary Text</span><input type="color" id="clrText" value="#F5F7FA" /></div>
+                  <div class="color-picker-item"><span>Secondary Text</span><input type="color" id="clrText2" value="#9CA7B7" /></div>
+                </div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title"><span>Liquid Glass Material Properties</span></div>
+                <div class="control-grid-2">
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Glass Blur</span><b id="lblGlassBlur">22 px</b></div>
+                    <input type="range" id="rngGlassBlur" min="0" max="36" value="22" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Glass Density (Opacity)</span><b id="lblGlassOpacity">56%</b></div>
+                    <input type="range" id="rngGlassOpacity" min="20" max="88" value="56" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Dock Transparency</span><b id="lblDockOpacity">52%</b></div>
+                    <input type="range" id="rngDockOpacity" min="22" max="90" value="52" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Edge Specular Highlight</span><b id="lblBorderAlpha">20%</b></div>
+                    <input type="range" id="rngBorderAlpha" min="5" max="55" value="20" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Corner Roundness</span><b id="lblRadius">22 px</b></div>
+                    <input type="range" id="rngRadius" min="6" max="34" value="22" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-label"><span>Clock Size Scale</span><b id="lblFontScale">100%</b></div>
+                    <input type="range" id="rngFontScale" min="75" max="118" value="100" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: DISPLAY, ANDROID BRIDGE & SYSTEM -->
+            <div class="settings-tab-pane" id="stab-system">
+              <div class="studio-section">
+                <div class="studio-title"><span>Display Brightness</span></div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Screen Brightness (System &amp; Scrim)</span><b id="lblBrightness">100%</b></div>
+                  <input type="range" id="rngBrightness" min="20" max="100" value="100" />
+                </div>
+                <div style="display:flex;gap:10px;margin-top:12px;">
+                  <button class="lg-btn" id="btnPermBrightness" style="height:36px;padding:0 14px;font-size:12px;">Allow System Brightness</button>
+                  <button class="lg-btn" id="btnPermMedia" style="height:36px;padding:0 14px;font-size:12px;">Enable Media Track Sync</button>
+                </div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title"><span>Android Head Unit Shortcuts</span></div>
+                <div class="control-grid-2">
+                  <button class="lg-btn" id="btnSysWifi" style="height:44px;">Wi-Fi Settings</button>
+                  <button class="lg-btn" id="btnSysBt" style="height:44px;">Bluetooth Settings</button>
+                  <button class="lg-btn" id="btnSysAll" style="height:44px;">Android System Settings</button>
+                  <button class="lg-btn lg-btn-accent" id="btnSysNativeApps" style="height:44px;">Native App Drawer (Package Info)</button>
+                </div>
+              </div>
+
+              <div class="studio-section">
+                <div class="studio-title"><span>About Obsidian OS</span></div>
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.7;">
+                  Version <b style="color:var(--text-primary);">3.0 — Liquid Glass Theme Studio</b><br/>
+                  Target Viewport: 1280 × 720 (16:9 Landscape) · Persistent Local Storage Active
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING 6-ITEM LIQUID GLASS NAVIGATION DOCK -->
+    <div id="dockWrap">
+      <nav id="dockBar" aria-label="Main navigation">
+        <svg id="dockMorphSvg" viewBox="0 0 636 66" preserveAspectRatio="none">
+          <path id="dockWavePath" d="" fill="rgba(118,207,255,0.16)" opacity="0" />
+          <path id="dockCapsulePath" d="" fill="url(#capsuleGlassGrad)" stroke="url(#capsuleStrokeGrad)" stroke-width="1.2" filter="url(#liquidRefract)" />
+          <path id="dockSpecularLine" d="" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+
+        <button class="dock-item active" data-screen="home" data-idx="0">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+          <span class="dock-label">Home</span>
+        </button>
+
+        <button class="dock-item" data-screen="nav" data-idx="1">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 10 10 8.5 15.5 14 14 15.5 8.5"/></svg>
+          <span class="dock-label">Navigation</span>
+        </button>
+
+        <button class="dock-item" data-screen="music" data-idx="2">
+          <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+          <span class="dock-label">Music</span>
+        </button>
+
+        <button class="dock-item" data-screen="phone" data-idx="3">
+          <svg viewBox="0 0 24 24"><path d="M6.6 3h2.9l1.5 4.5-2.2 1.7a12 12 0 0 0 6 6l1.7-2.2 4.5 1.5v2.9A2.6 2.6 0 0 1 18.4 20 15.8 15.8 0 0 1 4 5.6 2.6 2.6 0 0 1 6.6 3z"/></svg>
+          <span class="dock-label">Phone</span>
+        </button>
+
+        <button class="dock-item" data-screen="apps" data-idx="4">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+          <span class="dock-label">Apps</span>
+        </button>
+
+        <button class="dock-item" data-screen="settings" data-idx="5">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="14" y2="7"/><line x1="18" y1="7" x2="20" y2="7"/><circle cx="16" cy="7" r="2"/><line x1="4" y1="12" x2="6" y2="12"/><line x1="10" y1="12" x2="20" y2="12"/><circle cx="8" cy="12" r="2"/><line x1="4" y1="17" x2="12" y2="17"/><line x1="16" y1="17" x2="20" y2="17"/><circle cx="14" cy="17" r="2"/></svg>
+          <span class="dock-label">Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="brightnessScrim"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "obsidian_os_theme_v3";
+  const isAndroid = typeof window.AndroidBridge !== "undefined";
+
+  /* ==================== THEME PACKS & PRESETS ==================== */
+  const THEME_PACKS = [
+    {
+      id: "obsidian_silver",
+      name: "Obsidian Silver",
+      bg: "#080B11", accent: "#76CFFF", accent2: "#B9E5FF",
+      glass: "#161D28", text: "#F5F7FA", text2: "#9CA7B7",
+      glassOpacity: 56, dockOpacity: 52, glassBlur: 22, borderAlpha: 20, radius: 22,
+      bgPreset: "caustics", carPreset: "coupe"
+    },
+    {
+      id: "porsche_crimson",
+      name: "Guards Crimson",
+      bg: "#0B0708", accent: "#FF4F45", accent2: "#FFA099",
+      glass: "#211517", text: "#FAF5F5", text2: "#B59FA2",
+      glassOpacity: 60, dockOpacity: 56, glassBlur: 22, borderAlpha: 22, radius: 20,
+      bgPreset: "carbon", carPreset: "coupe"
+    },
+    {
+      id: "amg_amber",
+      name: "AMG Amber",
+      bg: "#0C0906", accent: "#FFB340", accent2: "#FFE0A3",
+      glass: "#221A12", text: "#FBF7F0", text2: "#B8AA95",
+      glassOpacity: 58, dockOpacity: 55, glassBlur: 20, borderAlpha: 22, radius: 20,
+      bgPreset: "asphalt", carPreset: "sedan"
+    },
+    {
+      id: "emerald_stealth",
+      name: "Emerald Stealth",
+      bg: "#060D0B", accent: "#4CE0B3", accent2: "#B2F5DF",
+      glass: "#12211C", text: "#F2FAF7", text2: "#98B3AA",
+      glassOpacity: 55, dockOpacity: 52, glassBlur: 24, borderAlpha: 20, radius: 24,
+      bgPreset: "aurora", carPreset: "suv"
+    },
+    {
+      id: "midnight_cobalt",
+      name: "Midnight Cobalt",
+      bg: "#070913", accent: "#88A2FF", accent2: "#C8D5FF",
+      glass: "#151A2E", text: "#F3F5FC", text2: "#9CA5C4",
+      glassOpacity: 58, dockOpacity: 54, glassBlur: 24, borderAlpha: 22, radius: 24,
+      bgPreset: "grid", carPreset: "roadster"
+    },
+    {
+      id: "titanium_ice",
+      name: "Titanium Ice",
+      bg: "#121720", accent: "#DDF0FF", accent2: "#FFFFFF",
+      glass: "#2A3342", text: "#F7FAFC", text2: "#B8C4D4",
+      glassOpacity: 44, dockOpacity: 42, glassBlur: 26, borderAlpha: 30, radius: 26,
+      bgPreset: "aurora", carPreset: "sedan"
+    },
+    {
+      id: "oled_mono",
+      name: "OLED Stealth",
+      bg: "#000000", accent: "#E5EAF0", accent2: "#FFFFFF",
+      glass: "#111317", text: "#FFFFFF", text2: "#8E96A4",
+      glassOpacity: 72, dockOpacity: 66, glassBlur: 18, borderAlpha: 16, radius: 18,
+      bgPreset: "oled", carPreset: "crest"
+    }
+  ];
+
+  const BG_PRESETS = [
+    { id: "caustics", label: "Caustics", css: "radial-gradient(ellipse at 25% 20%, rgba(118,207,255,0.20) 0%, transparent 52%), radial-gradient(ellipse at 78% 75%, rgba(198,206,218,0.14) 0%, transparent 55%), linear-gradient(145deg, #0b1019 0%, #06080d 100%)" },
+    { id: "carbon", label: "Carbon", css: "repeating-linear-gradient(45deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 2px, transparent 2px, transparent 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px), linear-gradient(160deg, #171a20, #07080b)" },
+    { id: "aurora", label: "Aurora", css: "radial-gradient(ellipse at 50% 0%, rgba(118,207,255,0.24) 0%, transparent 58%), radial-gradient(ellipse at 85% 40%, rgba(76,224,179,0.12) 0%, transparent 50%), linear-gradient(180deg, #0e1622 0%, #070a10 100%)" },
+    { id: "grid", label: "Horizon", css: "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px), radial-gradient(circle at 50% 25%, rgba(118,207,255,0.18), transparent 60%), #080b11" },
+    { id: "asphalt", label: "Asphalt", css: "radial-gradient(circle at 50% 10%, rgba(255,255,255,0.08), transparent 55%), linear-gradient(180deg, #1c2026 0%, #090b0e 100%)" },
+    { id: "oled", label: "OLED Black", css: "linear-gradient(180deg, #000000, #020203)" }
+  ];
+
+  const CAR_SVGS = {
+    coupe: `<svg viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="carBodyMain" x1="0" y1="0" x2="600" y2="180" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E4EAF2" stop-opacity="0.92"/>
+          <stop offset="42%" stop-color="var(--accent)" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#5E6A7C" stop-opacity="0.8"/>
+        </linearGradient>
+      </defs>
+      <path d="M46 158 C54 128 84 114 148 106 L228 60 C272 40 348 38 408 58 L484 102 C528 110 554 126 560 152 L552 166 L486 168 M404 168 L206 168 M124 168 L54 166 Z" stroke="url(#carBodyMain)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(20,28,40,0.45)"/>
+      <path d="M188 104 L244 69 C280 54 342 52 388 68 L442 102 Z" stroke="rgba(255,255,255,0.48)" stroke-width="1.8" fill="rgba(var(--accent-rgb),0.10)"/>
+      <path d="M68 134 L126 128" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M510 130 L550 136" stroke="#FF5E57" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="165" cy="166" r="36" stroke="url(#carBodyMain)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="165" cy="166" r="22" stroke="rgba(255,255,255,0.32)" stroke-width="1.6"/>
+      <circle cx="165" cy="166" r="6" fill="var(--accent)"/>
+      <circle cx="445" cy="166" r="36" stroke="url(#carBodyMain)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="445" cy="166" r="22" stroke="rgba(255,255,255,0.32)" stroke-width="1.6"/>
+      <circle cx="445" cy="166" r="6" fill="var(--accent)"/>
+    </svg>`,
+    sedan: `<svg viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 160 C46 126 88 110 142 102 L212 58 C264 38 370 38 432 60 L494 102 C536 108 560 124 566 156 L556 168 L488 168 M406 168 L202 168 M120 168 L48 166" stroke="rgba(235,242,250,0.9)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(18,26,38,0.42)"/>
+      <path d="M174 102 L226 66 C272 52 356 52 406 68 L462 102 Z" stroke="var(--accent)" stroke-width="1.8" fill="rgba(var(--accent-rgb),0.10)"/>
+      <path d="M298 56 L300 102" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+      <path d="M58 134 L120 130" stroke="var(--accent)" stroke-width="3.8" stroke-linecap="round"/>
+      <circle cx="161" cy="166" r="35" stroke="rgba(235,242,250,0.86)" stroke-width="3" fill="#090D14"/>
+      <circle cx="161" cy="166" r="18" stroke="var(--accent)" stroke-width="1.5"/>
+      <circle cx="447" cy="166" r="35" stroke="rgba(235,242,250,0.86)" stroke-width="3" fill="#090D14"/>
+      <circle cx="447" cy="166" r="18" stroke="var(--accent)" stroke-width="1.5"/>
+    </svg>`,
+    suv: `<svg viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M48 158 C50 116 74 102 128 96 L186 48 C222 36 420 34 494 48 L536 96 C552 104 560 124 558 156 L546 168 L484 168 M394 168 L210 168 M118 168 L56 166" stroke="rgba(235,242,250,0.9)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(18,26,38,0.44)"/>
+      <path d="M168 96 L204 56 L474 56 L510 96 Z" stroke="var(--accent)" stroke-width="1.8" fill="rgba(var(--accent-rgb),0.10)"/>
+      <path d="M312 56 L312 96 M404 56 L410 96" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <path d="M62 126 L112 122" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="164" cy="166" r="40" stroke="rgba(235,242,250,0.88)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="164" cy="166" r="22" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="439" cy="166" r="40" stroke="rgba(235,242,250,0.88)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="439" cy="166" r="22" stroke="currentColor" stroke-width="1.6"/>
+    </svg>`,
+    roadster: `<svg viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M36 162 C44 134 78 122 152 114 L236 106 L278 72 L302 104 L468 106 C524 112 558 128 564 156 L552 168 L488 168 M404 168 L206 168 M122 168 L44 166" stroke="rgba(235,242,250,0.92)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(20,28,40,0.44)"/>
+      <path d="M62 138 L124 132" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M278 72 L322 104" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="164" cy="166" r="36" stroke="rgba(235,242,250,0.9)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="164" cy="166" r="20" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="446" cy="166" r="36" stroke="rgba(235,242,250,0.9)" stroke-width="3.2" fill="#090D14"/>
+      <circle cx="446" cy="166" r="20" stroke="currentColor" stroke-width="1.6"/>
+    </svg>`,
+    crest: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="130,22 214,66 198,158 130,198 62,158 46,66" stroke="var(--accent)" stroke-width="2.6" fill="rgba(var(--accent-rgb),0.08)"/>
+      <polygon points="130,44 192,78 180,146 130,176 80,146 68,78" stroke="rgba(255,255,255,0.4)" stroke-width="1.4"/>
+      <circle cx="130" cy="110" r="34" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+      <path d="M130 76 L130 144 M96 110 L164 110" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+    none: ``
+  };
+
+  const DEFAULT_STATE = {
+    packId: "obsidian_silver",
+    brandName: "OBSIDIAN OS",
+    cityName: "Tehran",
+    bg: "#080B11",
+    accent: "#76CFFF",
+    accent2: "#B9E5FF",
+    glass: "#161D28",
+    text: "#F5F7FA",
+    text2: "#9CA7B7",
+    bgPreset: "caustics",
+    customBgData: "",
+    bgDim: 36,
+    bgBlur: 0,
+    bgFit: "cover",
+    carPreset: "coupe",
+    customCarData: "",
+    carScale: 100,
+    carY: 0,
+    carOpacity: 94,
+    carGlow: 42,
+    glassBlur: 22,
+    glassOpacity: 56,
+    dockOpacity: 52,
+    borderAlpha: 20,
+    radius: 22,
+    fontScale: 100,
+    brightness: 100,
+    use24h: false,
+    useCelsius: true,
+    reducedMotion: false,
+    ambientMotion: true,
+    showHudPill: true,
+    driveMode: "COMFORT"
+  };
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return Object.assign({}, DEFAULT_STATE, JSON.parse(saved));
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_STATE);
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast("Storage full — use smaller image");
+    }
+  }
+
+  function hexToRgb(hex) {
+    const clean = (hex || "#000000").replace("#", "");
+    if (clean.length !== 6) return "22, 29, 40";
+    const r = parseInt(clean.substring(0, 2), 16);
+    const g = parseInt(clean.substring(2, 4), 16);
+    const b = parseInt(clean.substring(4, 6), 16);
+    return `${r}, ${g}, ${b}`;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  /* ==================== SCALE STAGE EXACTLY 1280x720 ==================== */
+  const stageWrap = document.getElementById("stageWrap");
+  function fitStage() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stageWrap.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener("resize", fitStage);
+  fitStage();
+
+  /* ==================== APPLY FULL THEME TO DOM ==================== */
+  function applyTheme() {
+    const root = document.documentElement.style;
+    root.setProperty("--bg-primary", state.bg);
+    root.setProperty("--accent", state.accent);
+    root.setProperty("--accent-2", state.accent2);
+    root.setProperty("--accent-rgb", hexToRgb(state.accent));
+    root.setProperty("--accent2-rgb", hexToRgb(state.accent2));
+    root.setProperty("--glass-tint-rgb", hexToRgb(state.glass));
+    root.setProperty("--text-primary", state.text);
+    root.setProperty("--text-secondary", state.text2);
+    root.setProperty("--glass-blur", state.glassBlur + "px");
+    root.setProperty("--glass-opacity", (state.glassOpacity / 100).toFixed(2));
+    root.setProperty("--dock-opacity", (state.dockOpacity / 100).toFixed(2));
+    root.setProperty("--border-alpha", (state.borderAlpha / 100).toFixed(2));
+    root.setProperty("--spec-alpha", Math.min(0.65, (state.borderAlpha / 100) * 1.4).toFixed(2));
+    root.setProperty("--card-radius", state.radius + "px");
+    root.setProperty("--dock-radius", Math.min(34, state.radius + 6) + "px");
+    root.setProperty("--ui-font-scale", (state.fontScale / 100).toFixed(2));
+    root.setProperty("--bg-dim", (state.bgDim / 100).toFixed(2));
+    root.setProperty("--bg-img-blur", state.bgBlur + "px");
+    root.setProperty("--bg-img-fit", state.bgFit);
+    root.setProperty("--car-scale", (state.carScale / 100).toFixed(2));
+    root.setProperty("--car-offset-y", state.carY + "px");
+    root.setProperty("--car-opacity", (state.carOpacity / 100).toFixed(2));
+    root.setProperty("--car-glow", (state.carGlow / 100).toFixed(2));
+    root.setProperty("--sys-brightness", (state.brightness / 100).toFixed(2));
+
+    // Update SVG Capsule Gradients
+    document.getElementById("capStopMid").setAttribute("stop-color", state.accent);
+    document.getElementById("capStopBot").setAttribute("stop-color", state.accent);
+    document.getElementById("capStrokeMid").setAttribute("stop-color", state.accent);
+    document.getElementById("dockWavePath").setAttribute("fill", `rgba(${hexToRgb(state.accent)}, 0.22)`);
+
+    // Wallpaper Layer
+    const wp = document.getElementById("wallpaperBg");
+    if (state.customBgData) {
+      wp.style.backgroundImage = `url("${state.customBgData}")`;
+    } else {
+      const p = BG_PRESETS.find(x => x.id === state.bgPreset) || BG_PRESETS[0];
+      const aRgb = hexToRgb(state.accent);
+      const a2Rgb = hexToRgb(state.accent2);
+      wp.style.backgroundImage = p.css
+        .replace(/118,207,255/g, aRgb)
+        .replace(/76,224,179/g, a2Rgb)
+        .replace(/#0b1019|#080b11|#0e1622/g, state.bg);
+      if (state.bgPreset === "grid") {
+        wp.style.backgroundSize = "44px 44px, 44px 44px, 100% 100%, 100% 100%";
+      } else {
+        wp.style.backgroundSize = "cover";
+      }
+    }
+
+    // Center Car Visual
+    const carSlot = document.getElementById("carVisualSlot");
+    if (state.customCarData) {
+      carSlot.innerHTML = `<img src="${state.customCarData}" alt="Vehicle" />`;
+    } else {
+      const rawSvg = CAR_SVGS[state.carPreset] || "";
+      carSlot.innerHTML = rawSvg
+        .replace(/var\(--accent\)/g, state.accent)
+        .replace(/var\(--accent-rgb\)/g, hexToRgb(state.accent));
+    }
+
+    // Text Labels
+    document.getElementById("topBrandLabel").textContent = state.brandName || "OBSIDIAN OS";
+    document.getElementById("weatherCity").textContent = state.cityName || "Tehran";
+    document.getElementById("hudModeName").textContent = state.driveMode;
+    document.getElementById("vehModeBadge").textContent = state.driveMode;
+    document.getElementById("homeHudPill").style.display = state.showHudPill ? "flex" : "none";
+
+    const pack = THEME_PACKS.find(p => p.id === state.packId);
+    document.getElementById("topThemeChip").textContent = pack ? pack.name : "Custom Theme";
+
+    document.body.classList.toggle("reduced-motion", !!state.reducedMotion);
+    document.getElementById("ambientCanvas").style.display = state.ambientMotion ? "block" : "none";
+
+    // Sync controls UI
+    syncSettingsControls();
+    updateClock();
+    updateWeatherText();
+  }
+
+  function syncSettingsControls() {
+    document.querySelectorAll(".theme-pack-card").forEach(el => {
+      el.classList.toggle("active", el.dataset.pack === state.packId);
+    });
+    document.querySelectorAll("#bgPresetGrid .preset-tile").forEach(el => {
+      el.classList.toggle("active", !state.customBgData && el.dataset.bg === state.bgPreset);
+    });
+    document.querySelectorAll("#carPresetGrid .preset-tile").forEach(el => {
+      el.classList.toggle("active", !state.customCarData && el.dataset.car === state.carPreset);
+    });
+
+    document.getElementById("inputBrandName").value = state.brandName;
+    document.getElementById("inputCityName").value = state.cityName;
+
+    document.getElementById("rngBgDim").value = state.bgDim;
+    document.getElementById("lblBgDim").textContent = state.bgDim + "%";
+    document.getElementById("rngBgBlur").value = state.bgBlur;
+    document.getElementById("lblBgBlur").textContent = state.bgBlur + " px";
+    document.getElementById("selBgFit").value = state.bgFit;
+
+    document.getElementById("rngCarScale").value = state.carScale;
+    document.getElementById("lblCarScale").textContent = state.carScale + "%";
+    document.getElementById("rngCarY").value = state.carY;
+    document.getElementById("lblCarY").textContent = state.carY + " px";
+    document.getElementById("rngCarOpacity").value = state.carOpacity;
+    document.getElementById("lblCarOpacity").textContent = state.carOpacity + "%";
+    document.getElementById("rngCarGlow").value = state.carGlow;
+    document.getElementById("lblCarGlow").textContent = state.carGlow + "%";
+
+    document.getElementById("clrAccent").value = state.accent;
+    document.getElementById("clrAccent2").value = state.accent2;
+    document.getElementById("clrBg").value = state.bg;
+    document.getElementById("clrGlass").value = state.glass;
+    document.getElementById("clrText").value = state.text;
+    document.getElementById("clrText2").value = state.text2;
+
+    document.getElementById("rngGlassBlur").value = state.glassBlur;
+    document.getElementById("lblGlassBlur").textContent = state.glassBlur + " px";
+    document.getElementById("rngGlassOpacity").value = state.glassOpacity;
+    document.getElementById("lblGlassOpacity").textContent = state.glassOpacity + "%";
+    document.getElementById("rngDockOpacity").value = state.dockOpacity;
+    document.getElementById("lblDockOpacity").textContent = state.dockOpacity + "%";
+    document.getElementById("rngBorderAlpha").value = state.borderAlpha;
+    document.getElementById("lblBorderAlpha").textContent = state.borderAlpha + "%";
+    document.getElementById("rngRadius").value = state.radius;
+    document.getElementById("lblRadius").textContent = state.radius + " px";
+    document.getElementById("rngFontScale").value = state.fontScale;
+    document.getElementById("lblFontScale").textContent = state.fontScale + "%";
+    document.getElementById("rngBrightness").value = state.brightness;
+    document.getElementById("lblBrightness").textContent = state.brightness + "%";
+
+    document.getElementById("tog24h").classList.toggle("on", !!state.use24h);
+    document.getElementById("togReducedMotion").classList.toggle("on", !!state.reducedMotion);
+    document.getElementById("togAmbient").classList.toggle("on", !!state.ambientMotion);
+    document.getElementById("togHudPill").classList.toggle("on", !!state.showHudPill);
+  }
+
+  /* ==================== BUILD THEME STUDIO UI ==================== */
+  function buildThemeStudio() {
+    const packGrid = document.getElementById("themePackGrid");
+    packGrid.innerHTML = THEME_PACKS.map(p => `
+      <div class="theme-pack-card" data-pack="${p.id}">
+        <div class="pack-swatch-row">
+          <span style="background:${p.bg}"></span>
+          <span style="background:${p.glass}"></span>
+          <span style="background:${p.accent}"></span>
+          <span style="background:${p.accent2}"></span>
+        </div>
+        <div class="pack-name">${p.name}</div>
+      </div>
+    `).join("");
+
+    packGrid.querySelectorAll(".theme-pack-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const p = THEME_PACKS.find(x => x.id === card.dataset.pack);
+        if (!p) return;
+        state.packId = p.id;
+        state.bg = p.bg;
+        state.accent = p.accent;
+        state.accent2 = p.accent2;
+        state.glass = p.glass;
+        state.text = p.text;
+        state.text2 = p.text2;
+        state.glassOpacity = p.glassOpacity;
+        state.dockOpacity = p.dockOpacity;
+        state.glassBlur = p.glassBlur;
+        state.borderAlpha = p.borderAlpha;
+        state.radius = p.radius;
+        state.bgPreset = p.bgPreset;
+        state.customBgData = "";
+        saveState();
+        applyTheme();
+        showToast("Theme applied: " + p.name);
+      });
+    });
+
+    const bgGrid = document.getElementById("bgPresetGrid");
+    bgGrid.innerHTML = BG_PRESETS.map(b => `
+      <div class="preset-tile" data-bg="${b.id}" style="background:${b.css}">${b.label}</div>
+    `).join("");
+    bgGrid.querySelectorAll(".preset-tile").forEach(tile => {
+      tile.addEventListener("click", () => {
+        state.bgPreset = tile.dataset.bg;
+        state.customBgData = "";
+        saveState();
+        applyTheme();
+      });
+    });
+
+    const carPresets = [
+      { id: "coupe", label: "GT Coupe" },
+      { id: "sedan", label: "EV Sedan" },
+      { id: "suv", label: "SUV" },
+      { id: "roadster", label: "Roadster" },
+      { id: "crest", label: "Crest" },
+      { id: "none", label: "Clean" }
+    ];
+    const carGrid = document.getElementById("carPresetGrid");
+    carGrid.innerHTML = carPresets.map(c => {
+      const thumb = CAR_SVGS[c.id]
+        ? CAR_SVGS[c.id]
+            .replace(/var\(--accent\)/g, "#76CFFF")
+            .replace(/var\(--accent-rgb\)/g, "118,207,255")
+            .replace(/carBodyMain/g, 'carThumb_' + c.id).replace('<svg ', '<svg style="position:absolute;top:4px;left:6px;width:calc(100% - 12px);height:32px;opacity:0.9;" ')
+        : "";
+      return `<div class="preset-tile" data-car="${c.id}" style="background:linear-gradient(150deg, #1b2432, #0d1118);">${thumb}<span style="position:relative;z-index:2;">${c.label}</span></div>`;
+    }).join("");
+    carGrid.querySelectorAll(".preset-tile").forEach(tile => {
+      tile.addEventListener("click", () => {
+        state.carPreset = tile.dataset.car;
+        state.customCarData = "";
+        saveState();
+        applyTheme();
+      });
+    });
+  }
+
+  /* ==================== IMAGE COMPRESSION & UPLOAD ==================== */
+  function readAndCompressImage(file, maxW, maxH, keepAlpha, callback) {
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        const ratio = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = keepAlpha
+          ? canvas.toDataURL("image/png")
+          : canvas.toDataURL("image/jpeg", 0.78);
+        callback(dataUrl);
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("btnUploadBg").addEventListener("click", () => document.getElementById("bgFileInput").click());
+  document.getElementById("bgFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    readAndCompressImage(file, 1280, 720, false, (dataUrl) => {
+      state.customBgData = dataUrl;
+      saveState();
+      applyTheme();
+      showToast("Custom wallpaper applied");
+    });
+    e.target.value = "";
+  });
+  document.getElementById("btnClearBg").addEventListener("click", () => {
+    state.customBgData = "";
+    saveState();
+    applyTheme();
+    showToast("Wallpaper reset to preset");
+  });
+
+  document.getElementById("btnUploadCar").addEventListener("click", () => document.getElementById("carFileInput").click());
+  document.getElementById("carFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const isPng = file.type === "image/png" || file.name.toLowerCase().endsWith(".png") || file.type === "image/webp";
+    readAndCompressImage(file, 760, 420, isPng, (dataUrl) => {
+      state.customCarData = dataUrl;
+      saveState();
+      applyTheme();
+      showToast("Custom vehicle image applied");
+    });
+    e.target.value = "";
+  });
+  document.getElementById("btnClearCar").addEventListener("click", () => {
+    state.customCarData = "";
+    saveState();
+    applyTheme();
+    showToast("Vehicle silhouette restored");
+  });
+
+  /* ==================== BIND SETTINGS INPUTS ==================== */
+  function bindRange(id, key, labelId, suffix) {
+    document.getElementById(id).addEventListener("input", (e) => {
+      state[key] = parseInt(e.target.value, 10);
+      document.getElementById(labelId).textContent = state[key] + suffix;
+      if (key === "brightness" && isAndroid && AndroidBridge.setBrightness) {
+        try { AndroidBridge.setBrightness(state[key]); } catch (err) {}
+      }
+      applyTheme();
+      saveState();
+    });
+  }
+  bindRange("rngBgDim", "bgDim", "lblBgDim", "%");
+  bindRange("rngBgBlur", "bgBlur", "lblBgBlur", " px");
+  bindRange("rngCarScale", "carScale", "lblCarScale", "%");
+  bindRange("rngCarY", "carY", "lblCarY", " px");
+  bindRange("rngCarOpacity", "carOpacity", "lblCarOpacity", "%");
+  bindRange("rngCarGlow", "carGlow", "lblCarGlow", "%");
+  bindRange("rngGlassBlur", "glassBlur", "lblGlassBlur", " px");
+  bindRange("rngGlassOpacity", "glassOpacity", "lblGlassOpacity", "%");
+  bindRange("rngDockOpacity", "dockOpacity", "lblDockOpacity", "%");
+  bindRange("rngBorderAlpha", "borderAlpha", "lblBorderAlpha", "%");
+  bindRange("rngRadius", "radius", "lblRadius", " px");
+  bindRange("rngFontScale", "fontScale", "lblFontScale", "%");
+  bindRange("rngBrightness", "brightness", "lblBrightness", "%");
+
+  document.getElementById("selBgFit").addEventListener("change", (e) => {
+    state.bgFit = e.target.value;
+    saveState();
+    applyTheme();
+  });
+
+  ["clrAccent:accent", "clrAccent2:accent2", "clrBg:bg", "clrGlass:glass", "clrText:text", "clrText2:text2"].forEach(pair => {
+    const [id, key] = pair.split(":");
+    document.getElementById(id).addEventListener("input", (e) => {
+      state[key] = e.target.value;
+      state.packId = "custom";
+      applyTheme();
+      saveState();
+    });
+  });
+
+  document.getElementById("inputBrandName").addEventListener("input", (e) => {
+    state.brandName = e.target.value;
+    document.getElementById("topBrandLabel").textContent = state.brandName || "OBSIDIAN OS";
+    saveState();
+  });
+  document.getElementById("inputCityName").addEventListener("input", (e) => {
+    state.cityName = e.target.value;
+    document.getElementById("weatherCity").textContent = state.cityName || "Tehran";
+    saveState();
+  });
+
+  function bindToggle(id, key) {
+    document.getElementById(id).addEventListener("click", () => {
+      state[key] = !state[key];
+      saveState();
+      applyTheme();
+    });
+  }
+  bindToggle("tog24h", "use24h");
+  bindToggle("togReducedMotion", "reducedMotion");
+  bindToggle("togAmbient", "ambientMotion");
+  bindToggle("togHudPill", "showHudPill");
+
+  // Settings Sidebar Tabs
+  document.querySelectorAll(".settings-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".settings-nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".settings-tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("stab-" + btn.dataset.stab).classList.add("active");
+    });
+  });
+
+  // Export / Import / Reset Theme JSON
+  document.getElementById("btnExportTheme").addEventListener("click", () => {
+    const payload = JSON.stringify(state, null, 2);
+    if (isAndroid && AndroidBridge.shareThemeJson) {
+      try { AndroidBridge.shareThemeJson(payload); showToast("Theme exported"); return; } catch (e) {}
+    }
+    const blob = new Blob([payload], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `obsidian-theme-${state.packId}.json`;
+    a.click();
+    showToast("Theme JSON downloaded");
+  });
+
+  document.getElementById("btnImportTheme").addEventListener("click", () => document.getElementById("importThemeInput").click());
+  document.getElementById("importThemeInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const parsed = JSON.parse(evt.target.result);
+        state = Object.assign({}, DEFAULT_STATE, parsed);
+        saveState();
+        applyTheme();
+        showToast("Theme imported");
+      } catch (err) {
+        showToast("Invalid theme JSON");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btnResetTheme").addEventListener("click", () => {
+    state = Object.assign({}, DEFAULT_STATE);
+    saveState();
+    applyTheme();
+    showToast("Reset to Obsidian Silver");
+  });
+
+  /* ==================== FLUID 6-PHASE LIQUID MORPHING DOCK ==================== */
+  const DOCK_ITEMS = Array.from(document.querySelectorAll(".dock-item"));
+  const dockBar = document.getElementById("dockBar");
+  const capsulePath = document.getElementById("dockCapsulePath");
+  const wavePath = document.getElementById("dockWavePath");
+  const specLine = document.getElementById("dockSpecularLine");
+  const dispNode = document.getElementById("dispNode");
+
+  const DOCK_W = 636, DOCK_H = 66, PAD = 12;
+  const SLOT_W = (DOCK_W - PAD * 2) / 6;
+  const CAP_PAD_X = 6, CAP_Y = 7, CAP_H = 52;
+
+  let activeIdx = 0;
+  let leftX = PAD + CAP_PAD_X;
+  let rightX = PAD + SLOT_W - CAP_PAD_X;
+  let targetLeft = leftX, targetRight = rightX;
+  let vL = 0, vR = 0;
+  let squish = 0;
+  let morphPhase = 0;
+  let lastRaf = performance.now();
+
+  function buildLiquidCapsulePath(x0, x1, y0, h, bulge) {
+    const w = Math.max(48, x1 - x0);
+    const cy = y0 + h * 0.5;
+    const mid = (x0 + x1) * 0.5;
+    const r = Math.min(h * 0.5, 24);
+    const pinch = bulge * 4.8;
+    const topY = y0 + pinch;
+    const botY = y0 + h - pinch;
+    return `M ${x0 + r} ${y0}
+            Q ${mid} ${topY} ${x1 - r} ${y0}
+            C ${x1 + bulge * 3} ${y0} ${x1 + bulge * 3} ${y0 + h} ${x1 - r} ${y0 + h}
+            Q ${mid} ${botY} ${x0 + r} ${y0 + h}
+            C ${x0 - bulge * 3} ${y0 + h} ${x0 - bulge * 3} ${y0} ${x0 + r} ${y0} Z`;
+  }
+
+  function stepLiquidCapsule(now) {
+    const dt = Math.min(0.032, (now - lastRaf) / 1000);
+    lastRaf = now;
+
+    if (state.reducedMotion) {
+      leftX = targetLeft;
+      rightX = targetRight;
+      vL = vR = squish = 0;
+    } else {
+      const movingRight = targetLeft >= leftX;
+      // Asymmetric spring stiffness: leading edge races ahead, trailing edge stretches elastically!
+      const kLead = 260, dLead = 19;
+      const kTrail = 135, dTrail = 16;
+
+      const kL = movingRight ? kTrail : kLead;
+      const dL = movingRight ? dTrail : dLead;
+      const kR = movingRight ? kLead : kTrail;
+      const dR = movingRight ? dLead : dTrail;
+
+      const aL = (targetLeft - leftX) * kL - vL * dL;
+      const aR = (targetRight - rightX) * kR - vR * dR;
+      vL += aL * dt;
+      vR += aR * dt;
+      leftX += vL * dt;
+      rightX += vR * dt;
+      squish *= Math.pow(0.04, dt);
+    }
+
+    const baseW = SLOT_W - CAP_PAD_X * 2;
+    const stretch = Math.max(0, ((rightX - leftX) - baseW) / 120);
+    const vel = Math.abs(vL + vR) * 0.5;
+    const bulge = Math.min(1.4, stretch * 0.9 + squish * 0.6);
+
+    capsulePath.setAttribute("d", buildLiquidCapsulePath(leftX, rightX, CAP_Y, CAP_H, bulge));
+    specLine.setAttribute("d", `M ${leftX + 18} ${CAP_Y + 3.5} Q ${(leftX + rightX) * 0.5} ${CAP_Y + 3.5 + bulge * 2.5} ${rightX - 18} ${CAP_Y + 3.5}`);
+
+    // Optical displacement refraction during motion
+    const dispScale = state.reducedMotion ? 0 : Math.min(8, vel * 0.008 + stretch * 5);
+    dispNode.setAttribute("scale", dispScale.toFixed(2));
+
+    // Trailing light wave sheen
+    if (stretch > 0.06 && !state.reducedMotion) {
+      wavePath.setAttribute("d", buildLiquidCapsulePath(leftX - 8, rightX + 8, CAP_Y - 2, CAP_H + 4, bulge * 0.7));
+      wavePath.setAttribute("opacity", Math.min(0.65, stretch * 0.7).toFixed(2));
+    } else {
+      wavePath.setAttribute("opacity", "0");
+    }
+
+    requestAnimationFrame(stepLiquidCapsule);
+  }
+  requestAnimationFrame(stepLiquidCapsule);
+
+  function goToScreen(screenId, openSettingsTab) {
+    const map = { home: 0, nav: 1, music: 2, phone: 3, apps: 4, settings: 5 };
+    const idx = map[screenId];
+    if (typeof idx === "number") {
+      // Phase 2: brief compression before stretch
+      squish = 0.85;
+      activeIdx = idx;
+      targetLeft = PAD + idx * SLOT_W + CAP_PAD_X;
+      targetRight = PAD + (idx + 1) * SLOT_W - CAP_PAD_X;
+      DOCK_ITEMS.forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = document.getElementById("screen-" + screenId);
+    if (target) target.classList.add("active");
+
+    if (screenId === "nav") drawNavMap();
+    if (screenId === "apps") populateAppsGrid();
+    if (openSettingsTab) {
+      document.querySelectorAll(".settings-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.stab === openSettingsTab));
+      document.querySelectorAll(".settings-tab-pane").forEach(p => p.classList.toggle("active", p.id === "stab-" + openSettingsTab));
+    }
+  }
+
+  DOCK_ITEMS.forEach(btn => {
+    btn.addEventListener("click", () => goToScreen(btn.dataset.screen));
+  });
+
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    el.addEventListener("click", () => goToScreen(el.dataset.jump));
+  });
+  document.getElementById("btnQuickTheme").addEventListener("click", () => goToScreen("settings", "theme"));
+  document.getElementById("homeHudPill").addEventListener("click", () => goToScreen("settings", "wallpaper"));
+  document.getElementById("btnJumpThemeFromVeh").addEventListener("click", () => goToScreen("settings", "theme"));
+
+  /* ==================== TOUCH RIPPLE EFFECT ==================== */
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".lg-btn, .lg-card, .dock-item, .theme-pack-card, .preset-tile, .app-tile");
+    if (!btn || state.reducedMotion) return;
+    const rect = btn.getBoundingClientRect();
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720) || 1;
+    const rip = document.createElement("span");
+    rip.className = "glass-ripple";
+    const size = Math.max(rect.width, rect.height) * 0.85;
+    rip.style.width = rip.style.height = size + "px";
+    rip.style.left = ((e.clientX - rect.left) / scale) + "px";
+    rip.style.top = ((e.clientY - rect.top) / scale) + "px";
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 650);
+  });
+
+  /* ==================== AMBIENT LIQUID LIGHT CANVAS ==================== */
+  const ambCanvas = document.getElementById("ambientCanvas");
+  const ambCtx = ambCanvas.getContext("2d");
+  const blobs = [
+    { x: 260, y: 180, r: 290, vx: 0.22, vy: 0.14 },
+    { x: 960, y: 520, r: 320, vx: -0.18, vy: -0.12 },
+    { x: 640, y: 260, r: 260, vx: 0.15, vy: -0.16 }
+  ];
+  function renderAmbient() {
+    if (state.ambientMotion && !state.reducedMotion) {
+      ambCtx.clearRect(0, 0, 1280, 720);
+      const rgb = hexToRgb(state.accent);
+      const rgb2 = hexToRgb(state.accent2);
+      blobs.forEach((b, i) => {
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 100 || b.x > 1180) b.vx *= -1;
+        if (b.y < 80 || b.y > 640) b.vy *= -1;
+        const g = ambCtx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(${i === 1 ? rgb2 : rgb}, 0.13)`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ambCtx.fillStyle = g;
+        ambCtx.beginPath();
+        ambCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ambCtx.fill();
+      });
+    } else if (!state.ambientMotion) {
+      ambCtx.clearRect(0, 0, 1280, 720);
+    }
+    requestAnimationFrame(renderAmbient);
+  }
+  requestAnimationFrame(renderAmbient);
+
+  /* ==================== CLOCK & WEATHER ==================== */
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    const hDisplay = state.use24h ? String(h).padStart(2, "0") : String(h % 12 || 12);
+    document.getElementById("heroTime").textContent = `${hDisplay}:${m}`;
+    document.getElementById("heroAmPm").textContent = state.use24h ? "" : ampm;
+    document.getElementById("statusClock").textContent = state.use24h ? `${hDisplay}:${m}` : `${hDisplay}:${m} ${ampm}`;
+    const opts = { weekday: "long", month: "long", day: "numeric" };
+    document.getElementById("heroDate").textContent = now.toLocaleDateString("en-US", opts);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  let weatherC = 14;
+  function updateWeatherText() {
+    document.getElementById("weatherTemp").textContent = state.useCelsius
+      ? `${weatherC}°C`
+      : `${Math.round(weatherC * 9 / 5 + 32)}°F`;
+  }
+  document.getElementById("homeWeatherCard").addEventListener("click", () => {
+    state.useCelsius = !state.useCelsius;
+    saveState();
+    updateWeatherText();
+  });
+
+  /* ==================== OFFLINE VECTOR MAP (PAN & ZOOM) ==================== */
+  const navCanvas = document.getElementById("navMapCanvas");
+  const navCtx = navCanvas.getContext("2d");
+  let mapZoom = 1, mapPanX = 0, mapPanY = 0, isDraggingMap = false, dragSX = 0, dragSY = 0;
+
+  function drawNavMap() {
+    const W = navCanvas.width, H = navCanvas.height;
+    navCtx.clearRect(0, 0, W, H);
+    navCtx.fillStyle = "#0b1018";
+    navCtx.fillRect(0, 0, W, H);
+
+    navCtx.save();
+    navCtx.translate(W / 2 + mapPanX, H / 2 + mapPanY);
+    navCtx.scale(mapZoom, mapZoom);
+
+    // Subtle city block grid
+    navCtx.strokeStyle = "rgba(156,167,183,0.14)";
+    navCtx.lineWidth = 1;
+    for (let x = -700; x <= 700; x += 64) {
+      navCtx.beginPath(); navCtx.moveTo(x, -420); navCtx.lineTo(x, 420); navCtx.stroke();
+    }
+    for (let y = -420; y <= 420; y += 64) {
+      navCtx.beginPath(); navCtx.moveTo(-700, y); navCtx.lineTo(700, y); navCtx.stroke();
+    }
+
+    // Main boulevards
+    navCtx.strokeStyle = "rgba(198,206,218,0.22)";
+    navCtx.lineWidth = 5;
+    navCtx.beginPath(); navCtx.moveTo(-600, 120); navCtx.quadraticCurveTo(-80, 40, 620, -140); navCtx.stroke();
+    navCtx.beginPath(); navCtx.moveTo(-180, -380); navCtx.quadraticCurveTo(-40, 10, 260, 380); navCtx.stroke();
+
+    // Highlighted liquid icy route path
+    navCtx.strokeStyle = state.accent;
+    navCtx.lineWidth = 6;
+    navCtx.lineCap = "round";
+    navCtx.shadowColor = state.accent;
+    navCtx.shadowBlur = 14;
+    navCtx.beginPath();
+    navCtx.moveTo(-40, 180);
+    navCtx.lineTo(-40, 24);
+    navCtx.quadraticCurveTo(-40, -12, 8, -28);
+    navCtx.lineTo(290, -120);
+    navCtx.stroke();
+    navCtx.shadowBlur = 0;
+
+    // Car position marker
+    navCtx.fillStyle = `rgba(${hexToRgb(state.accent)}, 0.28)`;
+    navCtx.beginPath(); navCtx.arc(-40, 74, 22, 0, Math.PI * 2); navCtx.fill();
+    navCtx.fillStyle = state.text;
+    navCtx.beginPath(); navCtx.arc(-40, 74, 7, 0, Math.PI * 2); navCtx.fill();
+    navCtx.restore();
+  }
+
+  navCanvas.addEventListener("pointerdown", (e) => { isDraggingMap = true; dragSX = e.clientX - mapPanX; dragSY = e.clientY - mapPanY; });
+  window.addEventListener("pointermove", (e) => { if (!isDraggingMap) return; mapPanX = e.clientX - dragSX; mapPanY = e.clientY - dragSY; drawNavMap(); });
+  window.addEventListener("pointerup", () => { isDraggingMap = false; });
+  document.getElementById("btnMapZoomIn").addEventListener("click", () => { mapZoom = Math.min(2.2, mapZoom + 0.2); drawNavMap(); });
+  document.getElementById("btnMapZoomOut").addEventListener("click", () => { mapZoom = Math.max(0.6, mapZoom - 0.2); drawNavMap(); });
+  document.getElementById("btnMapRecenter").addEventListener("click", () => { mapZoom = 1; mapPanX = 0; mapPanY = 0; drawNavMap(); });
+
+  /* ==================== MUSIC PLAYER ==================== */
+  const tracks = [
+    { title: "Midnight Horizon", artist: "Obsidian Sound Lab", dur: 222 },
+    { title: "Silver Boulevard", artist: "Aero Drift", dur: 198 },
+    { title: "Icy Reflections", artist: "Nocturne Drive", dur: 245 },
+    { title: "Glass Reflections", artist: "Quiet Cabin", dur: 210 }
+  ];
+  let trackIdx = 0, isPlaying = false, trackPos = 84;
+
+  function formatSec(s) {
+    s = Math.max(0, Math.floor(s));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  function renderMusicUI() {
+    const t = tracks[trackIdx];
+    ["homeTrackTitle", "fullTrackTitle"].forEach(id => document.getElementById(id).textContent = t.title);
+    ["homeTrackArtist", "fullTrackArtist"].forEach(id => document.getElementById(id).textContent = t.artist);
+    const pct = Math.min(100, (trackPos / t.dur) * 100);
+    document.getElementById("homeProgressFill").style.width = pct + "%";
+    document.getElementById("fullProgressFill").style.width = pct + "%";
+    document.getElementById("homeTimeCur").textContent = formatSec(trackPos);
+    document.getElementById("fullTimeCur").textContent = formatSec(trackPos);
+    document.getElementById("homeTimeDur").textContent = formatSec(t.dur);
+    document.getElementById("fullTimeDur").textContent = formatSec(t.dur);
+
+    const iconPath = isPlaying
+      ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+    document.getElementById("homePlayIcon").innerHTML = iconPath;
+    document.getElementById("fullPlayIcon").innerHTML = iconPath;
+
+    const pBox = document.getElementById("playlistBox");
+    pBox.innerHTML = tracks.map((item, i) => `
+      <div class="track-row ${i === trackIdx ? "active" : ""}" data-tidx="${i}">
+        <div><div style="font-size:14px;font-weight:600;">${item.title}</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">${item.artist}</div></div>
+        <span style="font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums;">${formatSec(item.dur)}</span>
+      </div>
+    `).join("");
+    pBox.querySelectorAll(".track-row").forEach(row => {
+      row.addEventListener("click", () => { trackIdx = parseInt(row.dataset.tidx, 10); trackPos = 0; isPlaying = true; renderMusicUI(); });
+    });
+  }
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    if (isAndroid && AndroidBridge.mediaPlayPause) { try { AndroidBridge.mediaPlayPause(); } catch (e) {} }
+    renderMusicUI();
+  }
+  function prevTrack() {
+    trackIdx = (trackIdx - 1 + tracks.length) % tracks.length; trackPos = 0;
+    if (isAndroid && AndroidBridge.mediaPrev) { try { AndroidBridge.mediaPrev(); } catch (e) {} }
+    renderMusicUI();
+  }
+  function nextTrack() {
+    trackIdx = (trackIdx + 1) % tracks.length; trackPos = 0;
+    if (isAndroid && AndroidBridge.mediaNext) { try { AndroidBridge.mediaNext(); } catch (e) {} }
+    renderMusicUI();
+  }
+  document.getElementById("homePlayBtn").addEventListener("click", togglePlay);
+  document.getElementById("fullPlayBtn").addEventListener("click", togglePlay);
+  document.getElementById("homePrevBtn").addEventListener("click", prevTrack);
+  document.getElementById("fullPrevBtn").addEventListener("click", prevTrack);
+  document.getElementById("homeNextBtn").addEventListener("click", nextTrack);
+  document.getElementById("fullNextBtn").addEventListener("click", nextTrack);
+
+  setInterval(() => {
+    if (isPlaying) {
+      trackPos++;
+      if (trackPos >= tracks[trackIdx].dur) nextTrack();
+      else renderMusicUI();
+      document.querySelectorAll("#musicEqBars .eq-bar").forEach(bar => {
+        bar.style.height = (10 + Math.random() * 34) + "px";
+      });
+    } else {
+      document.querySelectorAll("#musicEqBars .eq-bar").forEach(bar => bar.style.height = "8px");
+    }
+  }, 1000);
+  renderMusicUI();
+
+  /* ==================== PHONE DIALPAD & CALL OVERLAY ==================== */
+  const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+  const dialGrid = document.getElementById("dialGrid");
+  const dialVal = document.getElementById("dialValue");
+  dialGrid.innerHTML = keys.map(k => `<button class="lg-btn dial-key" data-k="${k}">${k}</button>`).join("");
+  dialGrid.querySelectorAll(".dial-key").forEach(b => {
+    b.addEventListener("click", () => { if (dialVal.textContent.length < 16) dialVal.textContent += b.dataset.k; });
+  });
+  document.getElementById("btnDialClear").addEventListener("click", () => dialVal.textContent = dialVal.textContent.slice(0, -1));
+
+  let callTimer = null, callSec = 0;
+  function startCall(num) {
+    if (isAndroid && AndroidBridge.openDialer) { try { AndroidBridge.openDialer(); return; } catch (e) {} }
+    document.getElementById("callNumberText").textContent = num || "Vehicle Call";
+    callSec = 0;
+    document.getElementById("callTimerText").textContent = "00:00";
+    document.getElementById("callOverlay").classList.add("show");
+    clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      callSec++;
+      document.getElementById("callTimerText").textContent = `${String(Math.floor(callSec/60)).padStart(2,"0")}:${String(callSec%60).padStart(2,"0")}`;
+    }, 1000);
+  }
+  document.getElementById("btnPlaceCall").addEventListener("click", () => startCall(dialVal.textContent));
+  document.querySelectorAll("[data-dial]").forEach(b => b.addEventListener("click", () => startCall(b.dataset.dial)));
+  document.getElementById("btnEndCall").addEventListener("click", () => {
+    clearInterval(callTimer);
+    document.getElementById("callOverlay").classList.remove("show");
+  });
+
+  /* ==================== APPS GRID (ANDROID REAL APPS + BUILT-INS) ==================== */
+  function populateAppsGrid() {
+    const grid = document.getElementById("appsGrid");
+    const builtins = [
+      { label: "Theme Studio", icon: "TS", action: () => goToScreen("settings", "theme") },
+      { label: "Climate", icon: "AC", action: () => goToScreen("climate") },
+      { label: "Vehicle", icon: "EV", action: () => goToScreen("vehicle") },
+      { label: "ZLink / AA", icon: "AA", action: () => launchPkgs("com.zjinnova.zlink,com.zjinnova.zlink5,com.syu.carlink,gb.xxy.hr", "ZLink / Android Auto") },
+      { label: "Waze", icon: "WZ", action: () => launchPkgs("com.waze", "Waze") },
+      { label: "Neshan", icon: "NS", action: () => launchPkgs("org.rajman.neshan.traffic.tehran.navigator", "Neshan") },
+      { label: "Balad", icon: "BL", action: () => launchPkgs("ir.balad,ir.balad.app", "Balad") },
+      { label: "Google Maps", icon: "GM", action: () => launchPkgs("com.google.android.apps.maps", "Google Maps") },
+      { label: "YouTube", icon: "YT", action: () => launchPkgs("com.google.android.youtube", "YouTube") },
+      { label: "App Drawer", icon: "ALL", action: () => { if (isAndroid && AndroidBridge.openAppDrawer) AndroidBridge.openAppDrawer(); else showToast("Opens native Android apps on head unit"); } }
+    ];
+
+    let items = builtins;
+    if (isAndroid && AndroidBridge.getInstalledAppsJson) {
+      try {
+        const real = JSON.parse(AndroidBridge.getInstalledAppsJson());
+        const mapped = real.slice(0, 15).map(a => ({
+          label: a.label,
+          icon: (a.label || "A").substring(0, 2).toUpperCase(),
+          action: () => AndroidBridge.launchPackage(a.packageName)
+        }));
+        items = builtins.slice(0, 3).concat(mapped);
+      } catch (e) {}
+    }
+
+    grid.innerHTML = items.map((a, i) => `
+      <div class="lg-card app-tile" data-ai="${i}">
+        <div class="app-tile-icon">${a.icon}</div>
+        <div style="font-size:12px;text-align:center;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${a.label}</div>
+      </div>
+    `).join("");
+    grid.querySelectorAll(".app-tile").forEach(tile => {
+      tile.addEventListener("click", () => items[parseInt(tile.dataset.ai, 10)].action());
+    });
+  }
+
+  function launchPkgs(csv, label) {
+    if (isAndroid && AndroidBridge.launchFirstInstalled) {
+      AndroidBridge.launchFirstInstalled(csv, label);
+    } else {
+      showToast("Launches " + label + " on Android");
+    }
+  }
+  document.querySelectorAll("[data-launch-pkg]").forEach(btn => {
+    btn.addEventListener("click", () => launchPkgs(btn.dataset.launchPkg, btn.textContent.trim()));
+  });
+
+  /* ==================== CLIMATE, VEHICLE & ANDROID BRIDGE ACTIONS ==================== */
+  let climL = 21, climR = 22;
+  document.getElementById("climLeftDown").addEventListener("click", () => { climL = Math.max(16, climL - 1); document.getElementById("climLeft").textContent = climL + "°"; });
+  document.getElementById("climLeftUp").addEventListener("click", () => { climL = Math.min(28, climL + 1); document.getElementById("climLeft").textContent = climL + "°"; });
+  document.getElementById("climRightDown").addEventListener("click", () => { climR = Math.max(16, climR - 1); document.getElementById("climRight").textContent = climR + "°"; });
+  document.getElementById("climRightUp").addEventListener("click", () => { climR = Math.min(28, climR + 1); document.getElementById("climRight").textContent = climR + "°"; });
+  document.getElementById("fanRange").addEventListener("input", (e) => document.getElementById("fanLevelLabel").textContent = e.target.value);
+  ["btnAcToggle", "btnAutoToggle", "btnRecircToggle"].forEach(id => {
+    document.getElementById(id).addEventListener("click", (e) => e.currentTarget.classList.toggle("lg-btn-accent"));
+  });
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("lg-btn-accent"));
+      btn.classList.add("lg-btn-accent");
+      state.driveMode = btn.dataset.mode;
+      saveState();
+      applyTheme();
+    });
+  });
+
+  document.querySelectorAll("[data-simple-toggle]").forEach(t => {
+    t.addEventListener("click", () => t.classList.toggle("on"));
+  });
+
+  // Android System Hooks
+  const callAndroid = (fnName, fallback) => {
+    if (isAndroid && typeof AndroidBridge[fnName] === "function") {
+      try { AndroidBridge[fnName](); } catch (e) {}
+    } else if (fallback) { showToast(fallback); }
+  };
+  document.getElementById("qaBtCard").addEventListener("click", () => callAndroid("openBluetoothSettings", "Bluetooth Settings on Android"));
+  document.getElementById("btnOpenBtSys").addEventListener("click", () => callAndroid("openBluetoothSettings", "Bluetooth Settings on Android"));
+  document.getElementById("btnSysBt").addEventListener("click", () => callAndroid("openBluetoothSettings", "Bluetooth Settings on Android"));
+  document.getElementById("btnSysWifi").addEventListener("click", () => callAndroid("openWifiSettings", "Wi-Fi Settings on Android"));
+  document.getElementById("btnSysAll").addEventListener("click", () => callAndroid("openSystemSettings", "System Settings on Android"));
+  document.getElementById("btnSysNativeApps").addEventListener("click", () => callAndroid("openAppDrawer", "Opens Native App Drawer on Android"));
+  document.getElementById("btnNativeDrawer").addEventListener("click", () => callAndroid("openAppDrawer", "Opens Native App Drawer on Android"));
+  document.getElementById("btnPermBrightness").addEventListener("click", () => callAndroid("requestBrightnessPermission", "System brightness permission on Android"));
+  document.getElementById("btnPermMedia").addEventListener("click", () => callAndroid("openNotificationAccessSettings", "Media sync setting on Android"));
+
+  // Poll live status from AndroidBridge if available
+  function pollAndroidStatus() {
+    if (!isAndroid || !AndroidBridge.getStatusJson) return;
+    try {
+      const s = JSON.parse(AndroidBridge.getStatusJson());
+      document.getElementById("gpsText").textContent = s.gpsActive ? "GPS OK" : "GPS...";
+      document.getElementById("hudSpeed").textContent = s.speedKmh;
+      document.getElementById("navSpeedVal").textContent = s.speedKmh + " km/h";
+      document.getElementById("batText").textContent = s.battery;
+      document.getElementById("netText").textContent = s.network;
+      document.getElementById("wifiIcon").style.opacity = s.wifi ? "1" : "0.35";
+      document.getElementById("btIcon").style.opacity = s.bt ? "1" : "0.35";
+      document.getElementById("qaBtSub").textContent = s.bt ? "Connected" : "Off";
+      if (s.trackTitle) {
+        document.getElementById("homeTrackTitle").textContent = s.trackTitle;
+        document.getElementById("fullTrackTitle").textContent = s.trackTitle;
+        document.getElementById("homeTrackArtist").textContent = s.trackArtist || "";
+        document.getElementById("fullTrackArtist").textContent = s.trackArtist || "";
+        document.getElementById("audioSourceTag").textContent = "Live Media";
+        isPlaying = !!s.isPlaying;
+      }
+    } catch (e) {}
+  }
+  setInterval(pollAndroidStatus, 1000);
+
+  // Back button hook for Android Launcher
+  window.obsidianBack = function() {
+    if (document.getElementById("callOverlay").classList.contains("show")) {
+      document.getElementById("btnEndCall").click();
+      return true;
+    }
+    if (activeIdx !== 0) {
+      goToScreen("home");
+      return true;
+    }
+    return true;
+  };
+
+  /* ==================== INIT ==================== */
+  buildThemeStudio();
+  applyTheme();
+  populateAppsGrid();
+})();
+</script>
+</body>
+</html>

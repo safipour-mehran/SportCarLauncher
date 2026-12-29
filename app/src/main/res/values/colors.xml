@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Obsidian OS v3 Palette -->
+    <color name="bg_obsidian">#080B11</color>
     <color name="bg_graphite">#101216</color>
     <color name="bg_graphite_deep">#0A0C0F</color>
     <color name="bg_charcoal">#1B1E24</color>
@@ -10,29 +12,28 @@
     <color name="glass_border">#36FFFFFF</color>
     <color name="glass_border_strong">#59FFFFFF</color>
     <color name="glass_highlight_top">#24FFFFFF</color>
-    <color name="glass_ripple">#2EA9D9F5</color>
+    <color name="glass_ripple">#2E76CFFF</color>
 
-    <color name="text_primary">#F3F4F6</color>
-    <color name="text_secondary">#9299A5</color>
+    <color name="text_primary">#F5F7FA</color>
+    <color name="text_secondary">#9CA7B7</color>
     <color name="text_muted">#666E7C</color>
 
-    <color name="accent_ice">#A9D9F5</color>
-    <color name="accent_ice_soft">#29A9D9F5</color>
-    <color name="accent_ice_border">#99A9D9F5</color>
+    <color name="accent_ice">#76CFFF</color>
+    <color name="accent_ice_soft">#2976CFFF</color>
+    <color name="accent_ice_border">#9976CFFF</color>
     <color name="accent_green">#8BD8B5</color>
     <color name="accent_amber">#E5C07B</color>
     <color name="accent_red">#E07A7A</color>
-
     <color name="gauge_track">#2A313D</color>
 
-    <!-- Backwards-compatible aliases (prevents AAPT errors if legacy v1 drawables remain in repo) -->
-    <color name="bg_dark_start">#101216</color>
-    <color name="bg_dark_end">#0A0C10</color>
-    <color name="card_bg">#BC161A22</color>
+    <!-- Backwards-compatible aliases for orphaned v1/v2 drawables -->
+    <color name="bg_dark_start">#080B11</color>
+    <color name="bg_dark_end">#111722</color>
+    <color name="card_bg">#B8161D28</color>
     <color name="card_stroke">#36FFFFFF</color>
-    <color name="tile_bg">#A61A1F28</color>
+    <color name="tile_bg">#A61A202B</color>
     <color name="tile_pressed">#CC283444</color>
     <color name="tile_stroke">#36FFFFFF</color>
-    <color name="accent_cyan">#A9D9F5</color>
-    <color name="accent_cyan_bg">#29A9D9F5</color>
+    <color name="accent_cyan">#76CFFF</color>
+    <color name="accent_cyan_bg">#2976CFFF</color>
 </resources>

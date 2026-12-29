@@ -11,8 +11,8 @@ android {
         applicationId = "com.custom.carlauncher"
         minSdk = 23
         targetSdk = 34
-        versionCode = 3
-        versionName = "2.2-LiquidGlass"
+        versionCode = 4
+        versionName = "3.0-ObsidianOS"
     }
 
     buildTypes {
