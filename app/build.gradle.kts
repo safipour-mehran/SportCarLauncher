@@ -11,8 +11,8 @@ android {
         applicationId = "com.custom.carlauncher"
         minSdk = 23
         targetSdk = 34
-        versionCode = 4
-        versionName = "3.0-ObsidianOS"
+        versionCode = 5
+        versionName = "3.1-Media3Music"
     }
 
     buildTypes {
@@ -36,4 +36,9 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // Android Media3 (ExoPlayer + MediaSessionService) compatible with compileSdk 34 / minSdk 23
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-session:1.4.1")
+    implementation("androidx.media3:media3-common:1.4.1")
 }

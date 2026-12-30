@@ -921,6 +921,169 @@
     background: rgba(var(--accent-rgb), 0.12);
     border-color: rgba(var(--accent-rgb), 0.48);
   }
+  .track-row:hover {
+    border-color: rgba(var(--accent-rgb), 0.36);
+  }
+
+  /* Artwork image inside existing Home & Music frames */
+  .album-art-box img,
+  .music-vinyl img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+
+  .music-layout {
+    grid-template-columns: 0.88fr 1.12fr;
+  }
+  .music-hero-panel {
+    padding: 20px 26px;
+    justify-content: space-between;
+  }
+  .music-vinyl {
+    width: 196px;
+    height: 196px;
+    margin: 4px 0;
+  }
+  .playlist-panel {
+    padding: 18px 20px;
+    gap: 9px;
+  }
+
+  .music-ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .music-mini-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 11px;
+    font-size: 11px;
+  }
+  .music-tab-pill {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .music-tab-pill.active {
+    background: rgba(var(--accent-rgb), 0.22);
+    border-color: rgba(var(--accent-rgb), 0.56);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .music-src-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(var(--accent-rgb), 0.34);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .music-src-badge.usb {
+    background: rgba(255, 196, 80, 0.18);
+    color: #FFD07A;
+    border-color: rgba(255, 196, 80, 0.44);
+  }
+  .music-src-badge.folder,
+  .music-src-badge.picked {
+    background: rgba(120, 230, 175, 0.16);
+    color: #8DEBB9;
+    border-color: rgba(120, 230, 175, 0.40);
+  }
+
+  .music-row-btn {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 9px;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .music-vol-row {
+    width: 88%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .usb-chip {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255, 196, 80, 0.18);
+    border: 1px solid rgba(255, 196, 80, 0.45);
+    color: #FFD07A;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .usb-chip.show {
+    display: inline-flex;
+  }
+  .track-list {
+    margin-top: 2px;
+    gap: 7px;
+    flex: 1;
+    min-height: 0;
+  }
+  .track-row {
+    padding: 10px 12px;
+    border-radius: 13px;
+    gap: 9px;
+  }
+  .track-row-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .track-row-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-row-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .music-empty-box {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.75;
+    border-radius: 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .album-art-box {
+    cursor: pointer;
+  }
 
   /* ================== SCREEN D: PHONE & BT ================== */
   .phone-layout {
@@ -1406,6 +1569,7 @@
       </div>
 
       <div class="status-group">
+        <span class="usb-chip" id="topUsbChip">USB</span>
         <span class="status-icon" id="btIcon"><svg viewBox="0 0 24 24"><path d="M7 8l10 8-5 4V4l5 4-10 8"/></svg></span>
         <span class="status-icon" id="wifiIcon"><svg viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0 1 19 0M6 12.5a10 10 0 0 1 12 0M9.5 16a5 5 0 0 1 5 0M12 19h.01"/></svg></span>
         <span class="status-icon"><svg viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18v-9M19 18V6"/></svg><span id="netText">5G</span></span>
@@ -1464,28 +1628,29 @@
           <div class="lg-panel home-music">
             <div class="card-eyebrow">
               <span>NOW PLAYING</span>
-              <span id="homeBtLabel" style="color:var(--accent);text-transform:none;letter-spacing:0;">Audio Ready</span>
+              <span id="homeBtLabel" class="music-src-badge">IDLE</span>
             </div>
 
-            <div class="album-art-box" id="homeAlbumArt">
+            <div class="album-art-box" id="homeAlbumArt" title="Tap to open Music Library">
               <div class="album-art-wave"></div>
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.3" style="position:relative;z-index:2;">
+              <img id="homeAlbumImg" alt="" style="display:none;" />
+              <svg id="homeAlbumFallback" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.3" style="position:relative;z-index:1;">
                 <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/>
               </svg>
             </div>
 
             <div>
-              <div class="track-title" id="homeTrackTitle">Midnight Horizon</div>
-              <div class="track-artist" id="homeTrackArtist">Obsidian Sound Lab</div>
+              <div class="track-title" id="homeTrackTitle">No Track Playing</div>
+              <div class="track-artist" id="homeTrackArtist">Open Music to load local or USB audio</div>
             </div>
 
             <div class="progress-wrap">
-              <div class="progress-track" id="homeProgressTrack">
-                <div class="progress-fill" id="homeProgressFill"></div>
+              <div class="progress-track" id="homeProgressTrack" title="Seek">
+                <div class="progress-fill" id="homeProgressFill" style="width:0%;"></div>
               </div>
               <div class="progress-times">
-                <span id="homeTimeCur">1:24</span>
-                <span id="homeTimeDur">3:42</span>
+                <span id="homeTimeCur">0:00</span>
+                <span id="homeTimeDur">0:00</span>
               </div>
             </div>
 
@@ -1572,37 +1737,92 @@
         </div>
       </section>
 
-      <!-- C. PREMIUM MUSIC PLAYER -->
+      <!-- C. PREMIUM MUSIC PLAYER (MEDIA3 EXOPLAYER) -->
       <section class="screen" id="screen-music">
         <div class="music-layout">
           <div class="lg-panel music-hero-panel">
+            <div class="card-eyebrow" style="width:100%;">
+              <span>MEDIA3 PLAYER</span>
+              <span id="audioSourceTag" class="music-src-badge">IDLE</span>
+            </div>
+
             <div class="music-vinyl">
               <div class="album-art-wave"></div>
+              <img id="fullAlbumImg" alt="" style="display:none;" />
               <div class="eq-bars" id="musicEqBars">
                 <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
               </div>
             </div>
-            <div id="fullTrackTitle" style="font-size:26px;font-weight:600;margin-top:22px;">Midnight Horizon</div>
-            <div id="fullTrackArtist" style="font-size:14px;color:var(--text-secondary);margin-top:4px;">Obsidian Sound Lab</div>
 
-            <div class="progress-wrap" style="width: 82%; margin-top: 22px;">
-              <div class="progress-track" id="fullProgressTrack" style="height:6px;">
-                <div class="progress-fill" id="fullProgressFill"></div>
+            <div style="width:100%;text-align:center;">
+              <div id="fullTrackTitle" style="font-size:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No Track Playing</div>
+              <div id="fullTrackArtist" style="font-size:13px;color:var(--text-secondary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Scan internal storage or connect a USB drive</div>
+              <div id="fullTrackAlbum" style="font-size:11px;color:var(--silver);opacity:0.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            </div>
+
+            <div class="progress-wrap" style="width: 92%; margin-top: 6px;">
+              <div class="progress-track" id="fullProgressTrack" style="height:6px;" title="Seek">
+                <div class="progress-fill" id="fullProgressFill" style="width:0%;"></div>
               </div>
               <div class="progress-times" style="font-size:11px;">
-                <span id="fullTimeCur">1:24</span><span id="fullTimeDur">3:42</span>
+                <span id="fullTimeCur">0:00</span><span id="fullTimeDur">0:00</span>
               </div>
             </div>
 
-            <div class="transport-row" style="margin-top:16px;gap:22px;">
-              <button class="lg-btn circle-btn" id="fullPrevBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-              <button class="lg-btn circle-btn-main" id="fullPlayBtn" style="width:66px;height:66px;"><svg id="fullPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-              <button class="lg-btn circle-btn" id="fullNextBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+            <div class="transport-row" style="margin-top:4px;gap:14px;">
+              <button class="lg-btn circle-btn" id="btnShuffle" style="width:40px;height:40px;" title="Shuffle" aria-label="Shuffle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              </button>
+              <button class="lg-btn circle-btn" id="fullPrevBtn" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+              <button class="lg-btn circle-btn-main" id="fullPlayBtn" style="width:62px;height:62px;" aria-label="Play or Pause"><svg id="fullPlayIcon" width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <button class="lg-btn circle-btn" id="fullNextBtn" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+              <button class="lg-btn circle-btn" id="btnRepeat" style="width:40px;height:40px;font-size:10px;font-weight:700;" title="Repeat Mode" aria-label="Repeat">OFF</button>
+            </div>
+
+            <div class="music-vol-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+              <input type="range" id="musicVolSlider" min="0" max="100" value="70" style="flex:1;" aria-label="Volume" />
+              <span id="musicVolLbl" style="width:32px;text-align:right;font-variant-numeric:tabular-nums;">70%</span>
             </div>
           </div>
 
           <div class="lg-panel playlist-panel">
-            <div class="card-eyebrow"><span>UP NEXT</span><span id="audioSourceTag" style="color:var(--accent);">Local Demo</span></div>
+            <div class="card-eyebrow">
+              <span>LIBRARY &amp; USB</span>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span class="usb-chip" id="musicUsbBadge">USB</span>
+                <button class="music-tab-pill active" id="modeLocalBtn">Local / USB</button>
+                <button class="music-tab-pill" id="modeBtBtn">BT / Phone</button>
+              </div>
+            </div>
+
+            <div class="music-ctrl-row" id="musicActionBar">
+              <button class="lg-btn lg-btn-accent music-mini-btn" id="btnScanMusic">Scan Device &amp; USB</button>
+              <button class="lg-btn music-mini-btn" id="btnPickMusicFolder">+ USB Folder</button>
+              <button class="lg-btn music-mini-btn" id="btnPickMusicFiles">+ Audio Files</button>
+              <button class="lg-btn music-mini-btn" id="btnReqAudioPerm" style="display:none;border-color:rgba(255,196,80,0.55);color:#FFD07A;">Allow Storage</button>
+              <input type="file" id="browserAudioInput" accept="audio/*" multiple class="hidden-input" />
+            </div>
+
+            <div class="music-ctrl-row" id="musicViewTabs" style="overflow-x:auto;">
+              <button class="music-tab-pill active" data-mview="songs" id="mtabSongs">Songs (0)</button>
+              <button class="music-tab-pill" data-mview="artists" id="mtabArtists">Artists</button>
+              <button class="music-tab-pill" data-mview="albums" id="mtabAlbums">Albums</button>
+              <button class="music-tab-pill" data-mview="folders" id="mtabFolders">Folders</button>
+              <button class="music-tab-pill" data-mview="queue" id="mtabQueue">Queue (0)</button>
+            </div>
+
+            <div class="music-ctrl-row" id="musicSubBar">
+              <button class="lg-btn music-mini-btn" id="btnMusicDrillBack" style="display:none;">← Back</button>
+              <button class="lg-btn lg-btn-accent music-mini-btn" id="btnMusicPlayAll" style="display:none;">Play All</button>
+              <button class="music-tab-pill active" data-msrc="all" id="msrcAll">All</button>
+              <button class="music-tab-pill" data-msrc="usb" id="msrcUsb">USB (0)</button>
+              <button class="music-tab-pill" data-msrc="internal" id="msrcInt">Int</button>
+              <button class="music-tab-pill" data-msrc="folder" id="msrcDir">SAF</button>
+              <input type="text" class="text-input" id="musicSearchInput" placeholder="Search..." style="height:28px;font-size:11px;flex:1;min-width:90px;" />
+              <button class="lg-btn music-mini-btn" id="btnClearQueue" style="display:none;color:#E08080;border-color:rgba(255,90,90,0.35);">Clear</button>
+            </div>
+
             <div class="track-list" id="playlistBox"></div>
           </div>
         </div>
@@ -1908,6 +2128,17 @@
             <!-- TAB 4: DISPLAY, ANDROID BRIDGE & SYSTEM -->
             <div class="settings-tab-pane" id="stab-system">
               <div class="studio-section">
+                <div class="studio-title"><span>Car Storage &amp; USB Music Library</span></div>
+                <div class="control-grid-2">
+                  <button class="lg-btn lg-btn-accent" id="btnSysScanMusic" style="height:40px;">Scan Internal &amp; USB Music</button>
+                  <button class="lg-btn" id="btnSysPickMusicFolder" style="height:40px;">Add USB / OTG Music Folder</button>
+                  <button class="lg-btn" id="btnSysPickMusicFiles" style="height:40px;">Pick Audio Files</button>
+                  <button class="lg-btn" id="btnSysClearMusicFolders" style="height:40px;">Clear Saved USB Folders</button>
+                </div>
+                <div id="sysSavedFoldersInfo" style="margin-top:8px;font-size:11px;color:var(--text-secondary);">No custom SAF folders saved yet.</div>
+              </div>
+
+              <div class="studio-section">
                 <div class="studio-title"><span>Display Brightness</span></div>
                 <div class="slider-row">
                   <div class="slider-label"><span>Screen Brightness (System &amp; Scrim)</span><b id="lblBrightness">100%</b></div>
@@ -1932,7 +2163,7 @@
               <div class="studio-section">
                 <div class="studio-title"><span>About Obsidian OS</span></div>
                 <div style="font-size:12px;color:var(--text-secondary);line-height:1.7;">
-                  Version <b style="color:var(--text-primary);">3.0 — Liquid Glass Theme Studio</b><br/>
+                  Version <b style="color:var(--text-primary);">3.1 — Media3 Music + Liquid Glass Theme Studio</b><br/>
                   Target Viewport: 1280 × 720 (16:9 Landscape) · Persistent Local Storage Active
                 </div>
               </div>
@@ -2704,6 +2935,7 @@
 
     if (screenId === "nav") drawNavMap();
     if (screenId === "apps") populateAppsGrid();
+    if (screenId === "music") { if (isAndroid && AndroidBridge.getQueueJson) { try { musicQueue = JSON.parse(AndroidBridge.getQueueJson()) || []; } catch (e) {} } renderMusicLibrary(); }
     if (openSettingsTab) {
       document.querySelectorAll(".settings-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.stab === openSettingsTab));
       document.querySelectorAll(".settings-tab-pane").forEach(p => p.classList.toggle("active", p.id === "stab-" + openSettingsTab));
@@ -2858,83 +3090,723 @@
   document.getElementById("btnMapZoomOut").addEventListener("click", () => { mapZoom = Math.max(0.6, mapZoom - 0.2); drawNavMap(); });
   document.getElementById("btnMapRecenter").addEventListener("click", () => { mapZoom = 1; mapPanX = 0; mapPanY = 0; drawNavMap(); });
 
-  /* ==================== MUSIC PLAYER ==================== */
-  const tracks = [
-    { title: "Midnight Horizon", artist: "Obsidian Sound Lab", dur: 222 },
-    { title: "Silver Boulevard", artist: "Aero Drift", dur: 198 },
-    { title: "Icy Reflections", artist: "Nocturne Drive", dur: 245 },
-    { title: "Glass Reflections", artist: "Quiet Cabin", dur: 210 }
-  ];
-  let trackIdx = 0, isPlaying = false, trackPos = 84;
+  /* ==================== REAL MEDIA3 EXOPLAYER MUSIC PLAYER ==================== */
+  let musicLibrary = [];
+  let musicQueue = [];
+  let musicView = "songs";
+  let musicSourceFilter = "all";
+  let musicSearch = "";
+  let musicDrill = null;
+  let audioSourceMode = "local";
+  let savedFolders = [];
+  let hasStoragePerm = true;
+  let lastArtTrackId = "";
+  let isSeekingAudio = false;
+  let currentAlbumArtUrl = "";
+  let lastMusicError = "";
 
-  function formatSec(s) {
-    s = Math.max(0, Math.floor(s));
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  let musicState = {
+    isPlaying: false,
+    positionMs: 0,
+    durationMs: 0,
+    title: "",
+    artist: "",
+    album: "",
+    source: "",
+    activeId: "",
+    queueIndex: -1,
+    queueSize: 0,
+    shuffle: false,
+    repeatMode: "off",
+    hasUsb: false,
+    usbCount: 0,
+    volumePercent: 70
+  };
+
+  // HTML5 <audio> used ONLY when testing real picked local files in a desktop browser (not Android)
+  const desktopAudio = new Audio();
+  desktopAudio.preload = "metadata";
+  let desktopQueueIdx = -1;
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .split("&").join("&amp;")
+      .split("<").join("&lt;")
+      .split(">").join("&gt;")
+      .split('"').join("&quot;");
   }
-  function renderMusicUI() {
-    const t = tracks[trackIdx];
-    ["homeTrackTitle", "fullTrackTitle"].forEach(id => document.getElementById(id).textContent = t.title);
-    ["homeTrackArtist", "fullTrackArtist"].forEach(id => document.getElementById(id).textContent = t.artist);
-    const pct = Math.min(100, (trackPos / t.dur) * 100);
-    document.getElementById("homeProgressFill").style.width = pct + "%";
-    document.getElementById("fullProgressFill").style.width = pct + "%";
-    document.getElementById("homeTimeCur").textContent = formatSec(trackPos);
-    document.getElementById("fullTimeCur").textContent = formatSec(trackPos);
-    document.getElementById("homeTimeDur").textContent = formatSec(t.dur);
-    document.getElementById("fullTimeDur").textContent = formatSec(t.dur);
 
-    const iconPath = isPlaying
+  function formatMs(ms) {
+    const total = Math.max(0, Math.floor((ms || 0) / 1000));
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  }
+
+  function srcBadgeLabel(src) {
+    if (src === "usb") return "USB";
+    if (src === "internal") return "INT";
+    if (src === "folder") return "DIR";
+    if (src === "picked") return "FILE";
+    if (src === "bt") return "BT";
+    return "IDLE";
+  }
+
+  function srcBadgeClass(src) {
+    if (src === "usb") return "music-src-badge usb";
+    if (src === "folder" || src === "picked") return "music-src-badge folder";
+    return "music-src-badge";
+  }
+
+  window.onMusicLibraryUpdated = function(jsonStr) {
+    try {
+      const parsed = JSON.parse(jsonStr);
+      if (Array.isArray(parsed)) musicLibrary = parsed;
+      renderMusicLibrary();
+      updateUsbIndicators();
+    } catch (e) {}
+  };
+
+  window.onMusicQueueUpdated = function(jsonStr) {
+    try {
+      const parsed = JSON.parse(jsonStr);
+      if (Array.isArray(parsed)) musicQueue = parsed;
+      document.getElementById("mtabQueue").textContent = `Queue (${musicQueue.length})`;
+      if (musicView === "queue") renderMusicLibrary();
+    } catch (e) {}
+  };
+
+  window.onMusicStateUpdated = function(jsonStr) {
+    try { applyRealMusicState(JSON.parse(jsonStr)); } catch (e) {}
+  };
+
+  window.onSavedFoldersUpdated = function(jsonStr) {
+    try {
+      savedFolders = JSON.parse(jsonStr) || [];
+      const info = document.getElementById("sysSavedFoldersInfo");
+      if (info) {
+        info.textContent = savedFolders.length
+          ? `${savedFolders.length} saved USB/music folder(s) active.`
+          : "No custom SAF folders saved yet.";
+      }
+    } catch (e) {}
+  };
+
+  window.onStoragePermissionChanged = function(granted) {
+    hasStoragePerm = !!granted;
+    document.getElementById("btnReqAudioPerm").style.display = (isAndroid && !hasStoragePerm) ? "inline-flex" : "none";
+  };
+
+  window.onUsbStatusChanged = function(mounted, label) {
+    musicState.hasUsb = !!mounted;
+    updateUsbIndicators(label);
+    showToast(mounted ? `USB connected (${label || "Storage"}) — scanning...` : "USB disconnected — library updated");
+  };
+
+  window.onMusicError = function(msg) {
+    if (msg) showToast(msg);
+  };
+
+  function updateUsbIndicators(label) {
+    const usbCount = musicLibrary.filter(t => t.source === "usb").length;
+    const showUsb = !!musicState.hasUsb || usbCount > 0;
+    const topChip = document.getElementById("topUsbChip");
+    const musBadge = document.getElementById("musicUsbBadge");
+    const txt = usbCount > 0 ? `USB · ${usbCount}` : "USB";
+    topChip.textContent = txt;
+    musBadge.textContent = txt;
+    topChip.classList.toggle("show", showUsb);
+    musBadge.classList.toggle("show", showUsb);
+  }
+
+  function applyRealMusicState(s) {
+    if (!s) return;
+    musicState.isPlaying = !!s.isPlaying;
+    musicState.positionMs = Number(s.positionMs) || 0;
+    musicState.durationMs = Number(s.durationMs) || 0;
+    musicState.title = s.title || "";
+    musicState.artist = s.artist || "";
+    musicState.album = s.album || "";
+    musicState.source = s.source || "";
+    musicState.activeId = s.activeId || "";
+    musicState.queueIndex = (typeof s.queueIndex === "number") ? s.queueIndex : -1;
+    musicState.queueSize = Number(s.queueSize) || 0;
+    musicState.shuffle = !!s.shuffle;
+    musicState.repeatMode = s.repeatMode || "off";
+    musicState.hasUsb = !!s.hasUsb;
+    musicState.usbCount = Number(s.usbCount) || 0;
+    if (typeof s.volumePercent === "number" && !isDraggingVolume) {
+      musicState.volumePercent = s.volumePercent;
+      document.getElementById("musicVolSlider").value = s.volumePercent;
+      document.getElementById("musicVolLbl").textContent = s.volumePercent + "%";
+    }
+    if (s.error && s.error !== lastMusicError) {
+      lastMusicError = s.error;
+      showToast(s.error);
+    } else if (!s.error) {
+      lastMusicError = "";
+    }
+
+    document.getElementById("mtabQueue").textContent = `Queue (${musicState.queueSize || musicQueue.length})`;
+
+    if (audioSourceMode === "local" && isAndroid && musicState.activeId !== lastArtTrackId) {
+      lastArtTrackId = musicState.activeId;
+      currentAlbumArtUrl = "";
+      if (musicState.activeId && AndroidBridge.getCurrentAlbumArt) {
+        try { currentAlbumArtUrl = AndroidBridge.getCurrentAlbumArt() || ""; } catch (e) {}
+      }
+      if (musicView === "songs" || musicView === "queue") highlightActiveRow();
+    } else if (audioSourceMode === "local" && isAndroid && musicState.activeId && !currentAlbumArtUrl && AndroidBridge.getCurrentAlbumArt) {
+      // Retry once artwork finishes decoding asynchronously on bgExecutor
+      try {
+        const fetched = AndroidBridge.getCurrentAlbumArt() || "";
+        if (fetched) currentAlbumArtUrl = fetched;
+      } catch (e) {}
+    }
+
+    updateUsbIndicators();
+    renderNowPlayingWidgets();
+  }
+
+  function renderNowPlayingWidgets() {
+    const isBt = audioSourceMode === "bt";
+    const title = musicState.title || (isBt ? "Bluetooth Audio" : "No Track Playing");
+    const artist = musicState.artist || (isBt ? "Connect phone & enable BT sync" : "Open Music to load local or USB audio");
+    const album = isBt ? "" : (musicState.album || "");
+
+    document.getElementById("homeTrackTitle").textContent = title;
+    document.getElementById("fullTrackTitle").textContent = title;
+    document.getElementById("homeTrackArtist").textContent = artist;
+    document.getElementById("fullTrackArtist").textContent = artist;
+    document.getElementById("fullTrackAlbum").textContent = album;
+
+    const badgeText = isBt ? "BT" : (musicState.activeId ? srcBadgeLabel(musicState.source) : "IDLE");
+    const badgeClass = isBt ? "music-src-badge" : (musicState.activeId ? srcBadgeClass(musicState.source) : "music-src-badge");
+    const homeBadge = document.getElementById("homeBtLabel");
+    const fullBadge = document.getElementById("audioSourceTag");
+    homeBadge.textContent = badgeText;
+    homeBadge.className = badgeClass;
+    fullBadge.textContent = badgeText;
+    fullBadge.className = badgeClass;
+
+    const pct = musicState.durationMs > 0 ? Math.min(100, (musicState.positionMs / musicState.durationMs) * 100) : 0;
+    if (!isSeekingAudio) {
+      document.getElementById("homeProgressFill").style.width = pct + "%";
+      document.getElementById("fullProgressFill").style.width = pct + "%";
+      document.getElementById("homeTimeCur").textContent = formatMs(musicState.positionMs);
+      document.getElementById("fullTimeCur").textContent = formatMs(musicState.positionMs);
+    }
+    document.getElementById("homeTimeDur").textContent = formatMs(musicState.durationMs);
+    document.getElementById("fullTimeDur").textContent = formatMs(musicState.durationMs);
+
+    const iconPath = musicState.isPlaying
       ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
       : '<path d="M8 5v14l11-7z"/>';
     document.getElementById("homePlayIcon").innerHTML = iconPath;
     document.getElementById("fullPlayIcon").innerHTML = iconPath;
 
-    const pBox = document.getElementById("playlistBox");
-    pBox.innerHTML = tracks.map((item, i) => `
-      <div class="track-row ${i === trackIdx ? "active" : ""}" data-tidx="${i}">
-        <div><div style="font-size:14px;font-weight:600;">${item.title}</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">${item.artist}</div></div>
-        <span style="font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums;">${formatSec(item.dur)}</span>
-      </div>
-    `).join("");
-    pBox.querySelectorAll(".track-row").forEach(row => {
-      row.addEventListener("click", () => { trackIdx = parseInt(row.dataset.tidx, 10); trackPos = 0; isPlaying = true; renderMusicUI(); });
+    const homeImg = document.getElementById("homeAlbumImg");
+    const homeFallback = document.getElementById("homeAlbumFallback");
+    const fullImg = document.getElementById("fullAlbumImg");
+    if (!isBt && currentAlbumArtUrl) {
+      if (homeImg.src !== currentAlbumArtUrl) homeImg.src = currentAlbumArtUrl;
+      if (fullImg.src !== currentAlbumArtUrl) fullImg.src = currentAlbumArtUrl;
+      homeImg.style.display = "block";
+      homeFallback.style.display = "none";
+      fullImg.style.display = "block";
+    } else {
+      homeImg.style.display = "none";
+      homeFallback.style.display = "block";
+      fullImg.style.display = "none";
+    }
+
+    document.getElementById("btnShuffle").classList.toggle("lg-btn-accent", !!musicState.shuffle);
+    const repBtn = document.getElementById("btnRepeat");
+    repBtn.textContent = musicState.repeatMode === "one" ? "1" : (musicState.repeatMode === "all" ? "ALL" : "OFF");
+    repBtn.classList.toggle("lg-btn-accent", musicState.repeatMode !== "off");
+
+    document.querySelectorAll("#musicEqBars .eq-bar").forEach(bar => {
+      bar.style.height = (musicState.isPlaying && !state.reducedMotion)
+        ? (10 + Math.random() * 32) + "px"
+        : "8px";
     });
   }
+
+  function highlightActiveRow() {
+    document.querySelectorAll("#playlistBox .track-row").forEach(row => {
+      const tid = row.dataset.tid;
+      const qidx = row.dataset.qidx;
+      if (typeof qidx !== "undefined") {
+        row.classList.toggle("active", parseInt(qidx, 10) === musicState.queueIndex);
+      } else if (tid) {
+        row.classList.toggle("active", tid === musicState.activeId);
+      }
+    });
+  }
+
+  function filteredBaseTracks() {
+    const q = musicSearch.trim().toLowerCase();
+    return musicLibrary.filter(t => {
+      if (musicSourceFilter === "folder") {
+        if (t.source !== "folder" && t.source !== "picked") return false;
+      } else if (musicSourceFilter !== "all" && t.source !== musicSourceFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${t.title || ""} ${t.artist || ""} ${t.album || ""} ${t.folder || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function updateLibraryTabCounts() {
+    const cAll = musicLibrary.length;
+    const cUsb = musicLibrary.filter(t => t.source === "usb").length;
+    const cInt = musicLibrary.filter(t => t.source === "internal").length;
+    const cDir = musicLibrary.filter(t => t.source === "folder" || t.source === "picked").length;
+    document.getElementById("mtabSongs").textContent = `Songs (${cAll})`;
+    document.getElementById("mtabQueue").textContent = `Queue (${musicQueue.length || musicState.queueSize})`;
+    document.getElementById("msrcAll").textContent = `All (${cAll})`;
+    document.getElementById("msrcUsb").textContent = `USB (${cUsb})`;
+    document.getElementById("msrcInt").textContent = `Int (${cInt})`;
+    document.getElementById("msrcDir").textContent = `SAF (${cDir})`;
+  }
+
+  function renderTrackRows(box, list, showQueueActions) {
+    if (!list.length) {
+      box.innerHTML = `<div class="music-empty-box">
+        No audio files found.<br/>
+        Connect a USB / OTG drive or tap <b style="color:var(--accent);">Scan Device &amp; USB</b>,<br/>
+        <b style="color:var(--accent);">+ USB Folder</b> (Storage Access Framework), or <b style="color:var(--accent);">+ Audio Files</b>.
+      </div>`;
+      return;
+    }
+    const queueIdsJson = JSON.stringify(list.map(x => x.id));
+    box.innerHTML = list.map(t => `
+      <div class="track-row ${t.id === musicState.activeId ? "active" : ""}" data-tid="${escapeHtml(t.id)}">
+        <div class="track-row-meta">
+          <div class="track-row-title">${escapeHtml(t.title)}</div>
+          <div class="track-row-sub">${escapeHtml(t.artist || "Unknown Artist")}${t.album ? " · " + escapeHtml(t.album) : ""}${t.folder ? " · " + escapeHtml(t.folder) : ""}</div>
+        </div>
+        <span class="${srcBadgeClass(t.source)}">${srcBadgeLabel(t.source)}</span>
+        <span style="font-size:11px;color:var(--text-secondary);font-variant-numeric:tabular-nums;width:36px;text-align:right;flex-shrink:0;">${t.durationMs ? formatMs(t.durationMs) : "--:--"}</span>
+        ${showQueueActions ? `<button class="lg-btn music-row-btn" data-act="next" data-tid="${escapeHtml(t.id)}" title="Play Next">Next</button><button class="lg-btn music-row-btn" data-act="addq" data-tid="${escapeHtml(t.id)}" title="Add to Queue">+Q</button>` : ""}
+      </div>`).join("");
+
+    box.querySelectorAll(".track-row").forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        playTrackFromList(row.dataset.tid, list, queueIdsJson);
+      });
+    });
+    box.querySelectorAll("button[data-act]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const tid = btn.dataset.tid;
+        if (btn.dataset.act === "addq") {
+          if (isAndroid && AndroidBridge.addToQueue) {
+            AndroidBridge.addToQueue(tid);
+            showToast("Added to queue");
+          } else {
+            const tr = musicLibrary.find(x => x.id === tid);
+            if (tr) { musicQueue.push(tr); updateLibraryTabCounts(); showToast("Added to queue"); }
+          }
+        } else if (btn.dataset.act === "next") {
+          if (isAndroid && AndroidBridge.playNextInQueue) {
+            AndroidBridge.playNextInQueue(tid);
+            showToast("Queued to play next");
+          } else {
+            const tr = musicLibrary.find(x => x.id === tid);
+            if (tr) {
+              const ins = desktopQueueIdx >= 0 ? desktopQueueIdx + 1 : 0;
+              musicQueue.splice(ins, 0, tr);
+              updateLibraryTabCounts();
+              showToast("Queued to play next");
+            }
+          }
+        }
+      });
+    });
+  }
+
+  function renderGroupRows(box, kind, fieldFn) {
+    const base = filteredBaseTracks();
+    const groups = new Map();
+    base.forEach(t => {
+      const k = fieldFn(t) || "Unknown";
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(t);
+    });
+    const keys = Array.from(groups.keys()).sort((a, b) => a.localeCompare(b));
+    if (!keys.length) {
+      renderTrackRows(box, [], false);
+      return;
+    }
+    box.innerHTML = keys.map(k => {
+      const arr = groups.get(k);
+      const hasUsb = arr.some(x => x.source === "usb");
+      return `
+        <div class="track-row" data-gkey="${escapeHtml(k)}">
+          <div class="track-row-meta">
+            <div class="track-row-title">${escapeHtml(k)}</div>
+            <div class="track-row-sub">${arr.length} track${arr.length === 1 ? "" : "s"}</div>
+          </div>
+          ${hasUsb ? '<span class="music-src-badge usb">USB</span>' : ''}
+          <span style="color:var(--accent);font-size:12px;">›</span>
+        </div>`;
+    }).join("");
+
+    box.querySelectorAll(".track-row").forEach(row => {
+      row.addEventListener("click", () => {
+        musicDrill = { kind, value: row.dataset.gkey };
+        renderMusicLibrary();
+      });
+    });
+  }
+
+  function renderQueueView(box) {
+    if (!musicQueue.length) {
+      box.innerHTML = `<div class="music-empty-box">Playback queue is empty.<br/>Pick a song from <b style="color:var(--accent);">Songs</b>, <b style="color:var(--accent);">Artists</b>, <b style="color:var(--accent);">Albums</b>, or <b style="color:var(--accent);">Folders</b>.</div>`;
+      return;
+    }
+    box.innerHTML = musicQueue.map((t, idx) => `
+      <div class="track-row ${idx === musicState.queueIndex ? "active" : ""}" data-qidx="${idx}">
+        <span style="font-size:11px;color:var(--text-secondary);width:20px;text-align:center;font-variant-numeric:tabular-nums;">${idx + 1}</span>
+        <div class="track-row-meta">
+          <div class="track-row-title">${escapeHtml(t.title)}</div>
+          <div class="track-row-sub">${escapeHtml(t.artist || "Unknown Artist")}</div>
+        </div>
+        <span class="${srcBadgeClass(t.source)}">${srcBadgeLabel(t.source)}</span>
+        <button class="lg-btn music-row-btn" data-qact="up" data-qidx="${idx}" title="Move Up">↑</button>
+        <button class="lg-btn music-row-btn" data-qact="down" data-qidx="${idx}" title="Move Down">↓</button>
+        <button class="lg-btn music-row-btn" data-qact="del" data-qidx="${idx}" style="color:#E08080;" title="Remove">×</button>
+      </div>`).join("");
+
+    box.querySelectorAll(".track-row").forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        const idx = parseInt(row.dataset.qidx, 10);
+        if (isAndroid && AndroidBridge.playQueueIndex) AndroidBridge.playQueueIndex(idx);
+        else playDesktopQueueIndex(idx);
+      });
+    });
+    box.querySelectorAll("button[data-qact]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.qidx, 10);
+        const act = btn.dataset.qact;
+        if (isAndroid) {
+          if (act === "del") AndroidBridge.removeFromQueue(idx);
+          else if (act === "up" && idx > 0) AndroidBridge.moveQueueItem(idx, idx - 1);
+          else if (act === "down" && idx < musicQueue.length - 1) AndroidBridge.moveQueueItem(idx, idx + 1);
+        } else {
+          if (act === "del") {
+            musicQueue.splice(idx, 1);
+            if (desktopQueueIdx >= musicQueue.length) desktopQueueIdx = musicQueue.length - 1;
+          } else if (act === "up" && idx > 0) {
+            const tmp = musicQueue[idx]; musicQueue[idx] = musicQueue[idx - 1]; musicQueue[idx - 1] = tmp;
+          } else if (act === "down" && idx < musicQueue.length - 1) {
+            const tmp = musicQueue[idx]; musicQueue[idx] = musicQueue[idx + 1]; musicQueue[idx + 1] = tmp;
+          }
+          renderMusicLibrary();
+        }
+      });
+    });
+  }
+
+  function renderMusicLibrary() {
+    updateLibraryTabCounts();
+    const box = document.getElementById("playlistBox");
+    const backBtn = document.getElementById("btnMusicDrillBack");
+    const playAllBtn = document.getElementById("btnMusicPlayAll");
+    const clearQBtn = document.getElementById("btnClearQueue");
+    const showSrcFilters = musicView !== "queue" && !musicDrill;
+    ["msrcAll", "msrcUsb", "msrcInt", "msrcDir"].forEach(id => {
+      document.getElementById(id).style.display = (audioSourceMode === "local" && showSrcFilters) ? "inline-flex" : "none";
+    });
+    document.getElementById("musicSearchInput").style.display = (audioSourceMode === "local" && musicView !== "queue") ? "block" : "none";
+    document.getElementById("musicActionBar").style.display = audioSourceMode === "local" ? "flex" : "none";
+    document.getElementById("musicViewTabs").style.display = audioSourceMode === "local" ? "flex" : "none";
+    backBtn.style.display = (audioSourceMode === "local" && musicDrill) ? "inline-flex" : "none";
+    playAllBtn.style.display = (audioSourceMode === "local" && musicDrill) ? "inline-flex" : "none";
+    clearQBtn.style.display = (audioSourceMode === "local" && musicView === "queue" && musicQueue.length > 0) ? "inline-flex" : "none";
+    document.getElementById("musicSubBar").style.display = audioSourceMode === "local" ? "flex" : "none";
+
+    if (audioSourceMode === "bt") {
+      box.innerHTML = `<div class="music-empty-box">
+        <b style="color:var(--text-primary);">Bluetooth / Phone Audio Mode</b><br/>
+        Play music on your phone via Bluetooth or any installed media app.<br/>
+        Tap <b style="color:var(--accent);">Enable Media Track Sync</b> in Settings → Display &amp; System for track titles.
+      </div>`;
+      return;
+    }
+
+    if (musicView === "queue") {
+      renderQueueView(box);
+      return;
+    }
+
+    if (musicDrill) {
+      const subset = filteredBaseTracks().filter(t => {
+        if (musicDrill.kind === "artist") return (t.artist || "Unknown Artist") === musicDrill.value;
+        if (musicDrill.kind === "album") return (t.album || "Unknown Album") === musicDrill.value;
+        return (t.folder || "Root") === musicDrill.value;
+      });
+      renderTrackRows(box, subset, true);
+      return;
+    }
+
+    if (musicView === "songs") renderTrackRows(box, filteredBaseTracks(), true);
+    else if (musicView === "artists") renderGroupRows(box, "artist", t => t.artist || "Unknown Artist");
+    else if (musicView === "albums") renderGroupRows(box, "album", t => t.album || "Unknown Album");
+    else if (musicView === "folders") renderGroupRows(box, "folder", t => t.folder || "Root");
+  }
+
+  function playTrackFromList(trackId, list, queueIdsJson) {
+    audioSourceMode = "local";
+    syncSourceModePills();
+    if (isAndroid && AndroidBridge.setMusicSourceMode) AndroidBridge.setMusicSourceMode("local");
+    if (isAndroid && AndroidBridge.playTrackWithQueue) {
+      AndroidBridge.playTrackWithQueue(trackId, queueIdsJson || JSON.stringify(list.map(x => x.id)));
+      return;
+    }
+    musicQueue = list.slice();
+    const idx = musicQueue.findIndex(x => x.id === trackId);
+    if (idx >= 0) playDesktopQueueIndex(idx);
+  }
+
+  function playDesktopQueueIndex(idx) {
+    if (idx < 0 || idx >= musicQueue.length) return;
+    desktopQueueIdx = idx;
+    const t = musicQueue[idx];
+    desktopAudio.src = t.uri;
+    desktopAudio.play().catch(() => showToast("Cannot play selected file in browser"));
+    musicState.activeId = t.id;
+    musicState.title = t.title;
+    musicState.artist = t.artist;
+    musicState.album = t.album;
+    musicState.source = t.source;
+    musicState.queueIndex = idx;
+    musicState.queueSize = musicQueue.length;
+    musicState.isPlaying = true;
+    renderNowPlayingWidgets();
+    renderMusicLibrary();
+  }
+
+  desktopAudio.addEventListener("timeupdate", () => {
+    if (isAndroid) return;
+    musicState.positionMs = (desktopAudio.currentTime || 0) * 1000;
+    musicState.durationMs = (desktopAudio.duration || 0) * 1000;
+    musicState.isPlaying = !desktopAudio.paused;
+    renderNowPlayingWidgets();
+  });
+  desktopAudio.addEventListener("ended", () => {
+    if (isAndroid) return;
+    if (musicState.repeatMode === "one") { desktopAudio.currentTime = 0; desktopAudio.play(); }
+    else nextTrack();
+  });
+
   function togglePlay() {
-    isPlaying = !isPlaying;
-    if (isAndroid && AndroidBridge.mediaPlayPause) { try { AndroidBridge.mediaPlayPause(); } catch (e) {} }
-    renderMusicUI();
+    if (audioSourceMode === "bt") {
+      if (isAndroid && AndroidBridge.mediaPlayPause) AndroidBridge.mediaPlayPause();
+      return;
+    }
+    if (isAndroid && AndroidBridge.musicPlayPause) {
+      if (!musicState.activeId && musicLibrary.length > 0) {
+        playTrackFromList(musicLibrary[0].id, musicLibrary, JSON.stringify(musicLibrary.map(x => x.id)));
+      } else {
+        AndroidBridge.musicPlayPause();
+      }
+      return;
+    }
+    if (!desktopAudio.src && musicLibrary.length > 0) {
+      playTrackFromList(musicLibrary[0].id, musicLibrary);
+    } else if (desktopAudio.src) {
+      if (desktopAudio.paused) desktopAudio.play().catch(() => {}); else desktopAudio.pause();
+      musicState.isPlaying = !desktopAudio.paused;
+      renderNowPlayingWidgets();
+    } else {
+      showToast("Add audio files or connect USB first");
+    }
   }
+
   function prevTrack() {
-    trackIdx = (trackIdx - 1 + tracks.length) % tracks.length; trackPos = 0;
-    if (isAndroid && AndroidBridge.mediaPrev) { try { AndroidBridge.mediaPrev(); } catch (e) {} }
-    renderMusicUI();
+    if (audioSourceMode === "bt") {
+      if (isAndroid && AndroidBridge.mediaPrev) AndroidBridge.mediaPrev();
+      return;
+    }
+    if (isAndroid && AndroidBridge.musicPrev) { AndroidBridge.musicPrev(); return; }
+    if (musicQueue.length) playDesktopQueueIndex((desktopQueueIdx - 1 + musicQueue.length) % musicQueue.length);
   }
+
   function nextTrack() {
-    trackIdx = (trackIdx + 1) % tracks.length; trackPos = 0;
-    if (isAndroid && AndroidBridge.mediaNext) { try { AndroidBridge.mediaNext(); } catch (e) {} }
-    renderMusicUI();
+    if (audioSourceMode === "bt") {
+      if (isAndroid && AndroidBridge.mediaNext) AndroidBridge.mediaNext();
+      return;
+    }
+    if (isAndroid && AndroidBridge.musicNext) { AndroidBridge.musicNext(); return; }
+    if (musicQueue.length) {
+      const nextIdx = musicState.shuffle
+        ? Math.floor(Math.random() * musicQueue.length)
+        : (desktopQueueIdx + 1) % musicQueue.length;
+      playDesktopQueueIndex(nextIdx);
+    }
   }
+
+  function seekFromBar(el, evt) {
+    if (audioSourceMode === "bt" || musicState.durationMs <= 0) return;
+    const rect = el.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+    const targetMs = Math.round(frac * musicState.durationMs);
+    if (isAndroid && AndroidBridge.musicSeekTo) AndroidBridge.musicSeekTo(targetMs);
+    else if (desktopAudio.duration) desktopAudio.currentTime = targetMs / 1000;
+    musicState.positionMs = targetMs;
+    renderNowPlayingWidgets();
+  }
+
+  function syncSourceModePills() {
+    document.getElementById("modeLocalBtn").classList.toggle("active", audioSourceMode === "local");
+    document.getElementById("modeBtBtn").classList.toggle("active", audioSourceMode === "bt");
+  }
+
   document.getElementById("homePlayBtn").addEventListener("click", togglePlay);
   document.getElementById("fullPlayBtn").addEventListener("click", togglePlay);
   document.getElementById("homePrevBtn").addEventListener("click", prevTrack);
   document.getElementById("fullPrevBtn").addEventListener("click", prevTrack);
   document.getElementById("homeNextBtn").addEventListener("click", nextTrack);
   document.getElementById("fullNextBtn").addEventListener("click", nextTrack);
+  document.getElementById("homeProgressTrack").addEventListener("click", (e) => seekFromBar(e.currentTarget, e));
+  document.getElementById("fullProgressTrack").addEventListener("click", (e) => seekFromBar(e.currentTarget, e));
+  document.getElementById("homeAlbumArt").addEventListener("click", () => goToScreen("music"));
 
-  setInterval(() => {
-    if (isPlaying) {
-      trackPos++;
-      if (trackPos >= tracks[trackIdx].dur) nextTrack();
-      else renderMusicUI();
-      document.querySelectorAll("#musicEqBars .eq-bar").forEach(bar => {
-        bar.style.height = (10 + Math.random() * 34) + "px";
-      });
+  document.getElementById("btnShuffle").addEventListener("click", () => {
+    const next = !musicState.shuffle;
+    musicState.shuffle = next;
+    if (isAndroid && AndroidBridge.musicSetShuffle) AndroidBridge.musicSetShuffle(next);
+    renderNowPlayingWidgets();
+  });
+  document.getElementById("btnRepeat").addEventListener("click", () => {
+    const next = musicState.repeatMode === "off" ? "all" : (musicState.repeatMode === "all" ? "one" : "off");
+    musicState.repeatMode = next;
+    if (isAndroid && AndroidBridge.musicSetRepeatMode) AndroidBridge.musicSetRepeatMode(next);
+    renderNowPlayingWidgets();
+  });
+
+  let isDraggingVolume = false;
+  const volSlider = document.getElementById("musicVolSlider");
+  volSlider.addEventListener("pointerdown", () => { isDraggingVolume = true; });
+  volSlider.addEventListener("pointerup", () => { isDraggingVolume = false; });
+  volSlider.addEventListener("input", (e) => {
+    const pct = parseInt(e.target.value, 10);
+    musicState.volumePercent = pct;
+    document.getElementById("musicVolLbl").textContent = pct + "%";
+    if (isAndroid && AndroidBridge.setVolumePercent) AndroidBridge.setVolumePercent(pct);
+    else desktopAudio.volume = pct / 100;
+  });
+
+  document.getElementById("modeLocalBtn").addEventListener("click", () => {
+    audioSourceMode = "local"; syncSourceModePills();
+    if (isAndroid && AndroidBridge.setMusicSourceMode) AndroidBridge.setMusicSourceMode("local");
+    renderMusicLibrary(); renderNowPlayingWidgets();
+  });
+  document.getElementById("modeBtBtn").addEventListener("click", () => {
+    audioSourceMode = "bt"; syncSourceModePills();
+    if (isAndroid && AndroidBridge.setMusicSourceMode) AndroidBridge.setMusicSourceMode("bt");
+    renderMusicLibrary(); renderNowPlayingWidgets();
+  });
+
+  document.querySelectorAll("[data-mview]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      musicView = btn.dataset.mview;
+      musicDrill = null;
+      document.querySelectorAll("[data-mview]").forEach(b => b.classList.toggle("active", b === btn));
+      if (musicView === "queue" && isAndroid && AndroidBridge.getQueueJson) {
+        try { musicQueue = JSON.parse(AndroidBridge.getQueueJson()) || []; } catch (e) {}
+      }
+      renderMusicLibrary();
+    });
+  });
+
+  document.querySelectorAll("[data-msrc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      musicSourceFilter = btn.dataset.msrc;
+      document.querySelectorAll("[data-msrc]").forEach(b => b.classList.toggle("active", b === btn));
+      renderMusicLibrary();
+    });
+  });
+
+  document.getElementById("musicSearchInput").addEventListener("input", (e) => {
+    musicSearch = e.target.value;
+    renderMusicLibrary();
+  });
+
+  document.getElementById("btnMusicDrillBack").addEventListener("click", () => {
+    musicDrill = null;
+    renderMusicLibrary();
+  });
+
+  document.getElementById("btnMusicPlayAll").addEventListener("click", () => {
+    if (!musicDrill) return;
+    const subset = filteredBaseTracks().filter(t => {
+      if (musicDrill.kind === "artist") return (t.artist || "Unknown Artist") === musicDrill.value;
+      if (musicDrill.kind === "album") return (t.album || "Unknown Album") === musicDrill.value;
+      return (t.folder || "Root") === musicDrill.value;
+    });
+    if (subset.length) playTrackFromList(subset[0].id, subset, JSON.stringify(subset.map(x => x.id)));
+  });
+
+  document.getElementById("btnClearQueue").addEventListener("click", () => {
+    if (isAndroid && AndroidBridge.clearQueue) AndroidBridge.clearQueue();
+    else { musicQueue = []; desktopAudio.pause(); desktopAudio.src = ""; musicState.isPlaying = false; musicState.activeId = ""; musicState.title = ""; musicState.artist = ""; musicState.positionMs = 0; musicState.durationMs = 0; }
+    renderMusicLibrary(); renderNowPlayingWidgets();
+  });
+
+  function triggerMusicScan() {
+    if (isAndroid && AndroidBridge.scanMusicLibrary) {
+      showToast("Scanning internal storage & USB drives...");
+      AndroidBridge.scanMusicLibrary();
     } else {
-      document.querySelectorAll("#musicEqBars .eq-bar").forEach(bar => bar.style.height = "8px");
+      document.getElementById("browserAudioInput").click();
     }
-  }, 1000);
-  renderMusicUI();
+  }
+  function triggerPickMusicFolder() {
+    if (isAndroid && AndroidBridge.pickMusicFolder) AndroidBridge.pickMusicFolder();
+    else document.getElementById("browserAudioInput").click();
+  }
+  function triggerPickMusicFiles() {
+    if (isAndroid && AndroidBridge.pickMusicFiles) AndroidBridge.pickMusicFiles();
+    else document.getElementById("browserAudioInput").click();
+  }
+
+  document.getElementById("btnScanMusic").addEventListener("click", triggerMusicScan);
+  document.getElementById("btnPickMusicFolder").addEventListener("click", triggerPickMusicFolder);
+  document.getElementById("btnPickMusicFiles").addEventListener("click", triggerPickMusicFiles);
+  document.getElementById("btnReqAudioPerm").addEventListener("click", () => {
+    if (isAndroid && AndroidBridge.requestStoragePermission) AndroidBridge.requestStoragePermission();
+  });
+
+  document.getElementById("browserAudioInput").addEventListener("change", (e) => {
+    const files = Array.from(e.target.files || []);
+    files.forEach((f, idx) => {
+      musicLibrary.push({
+        id: `local_${Date.now()}_${idx}`,
+        title: f.name.replace(/\.[^.]+$/, ""),
+        artist: "Local Audio File",
+        album: "Selected",
+        folder: "Browser",
+        uri: URL.createObjectURL(f),
+        durationMs: 0,
+        source: "picked"
+      });
+    });
+    renderMusicLibrary();
+    if (files.length && !musicState.activeId) {
+      playTrackFromList(musicLibrary[0].id, musicLibrary);
+    }
+    e.target.value = "";
+  });
+
+  renderNowPlayingWidgets();
+  renderMusicLibrary();
 
   /* ==================== PHONE DIALPAD & CALL OVERLAY ==================== */
   const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
@@ -3057,6 +3929,13 @@
   document.getElementById("btnNativeDrawer").addEventListener("click", () => callAndroid("openAppDrawer", "Opens Native App Drawer on Android"));
   document.getElementById("btnPermBrightness").addEventListener("click", () => callAndroid("requestBrightnessPermission", "System brightness permission on Android"));
   document.getElementById("btnPermMedia").addEventListener("click", () => callAndroid("openNotificationAccessSettings", "Media sync setting on Android"));
+  document.getElementById("btnSysScanMusic").addEventListener("click", triggerMusicScan);
+  document.getElementById("btnSysPickMusicFolder").addEventListener("click", triggerPickMusicFolder);
+  document.getElementById("btnSysPickMusicFiles").addEventListener("click", triggerPickMusicFiles);
+  document.getElementById("btnSysClearMusicFolders").addEventListener("click", () => {
+    if (isAndroid && AndroidBridge.clearSavedMusicFolders) { AndroidBridge.clearSavedMusicFolders(); showToast("Saved USB folders cleared"); }
+    else { savedFolders = []; showToast("Cleared"); }
+  });
 
   // Poll live status from AndroidBridge if available
   function pollAndroidStatus() {
@@ -3071,17 +3950,12 @@
       document.getElementById("wifiIcon").style.opacity = s.wifi ? "1" : "0.35";
       document.getElementById("btIcon").style.opacity = s.bt ? "1" : "0.35";
       document.getElementById("qaBtSub").textContent = s.bt ? "Connected" : "Off";
-      if (s.trackTitle) {
-        document.getElementById("homeTrackTitle").textContent = s.trackTitle;
-        document.getElementById("fullTrackTitle").textContent = s.trackTitle;
-        document.getElementById("homeTrackArtist").textContent = s.trackArtist || "";
-        document.getElementById("fullTrackArtist").textContent = s.trackArtist || "";
-        document.getElementById("audioSourceTag").textContent = "Live Media";
-        isPlaying = !!s.isPlaying;
+      if (s.music) {
+        applyRealMusicState(s.music);
       }
     } catch (e) {}
   }
-  setInterval(pollAndroidStatus, 1000);
+  setInterval(pollAndroidStatus, 500);
 
   // Back button hook for Android Launcher
   window.obsidianBack = function() {
@@ -3100,6 +3974,7 @@
   buildThemeStudio();
   applyTheme();
   populateAppsGrid();
+  if (isAndroid && AndroidBridge.onUiReady) { try { AndroidBridge.onUiReady(); } catch (e) {} }
 })();
 </script>
 </body>
